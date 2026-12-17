@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free GPU inference cost calculator | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon free in-browser GPU inference cost calculator in two steps: pick a GPU, price, GPUs per replica, throughput and utilization to get cost per 1M output tokens; then paste hourly traffic and replica counts to get allocation, serving and fleet utilization with an average-day chart. Light minimal page with input panels, large results and links to the paid Excel tools.">
+<meta name="description" content="Free, in your browser: what one million output tokens cost on your own GPUs, and your real fleet utilization from hourly traffic. H100, H200, B200, A100 and L40S.">
+<link rel="canonical" href="https://lavamoonai.com/tools/cost-per-token-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Free GPU inference cost calculator">
+<meta property="og:description" content="Cost per 1M output tokens and your real fleet utilization. Free, runs in your browser.">
+<meta property="og:url" content="https://lavamoonai.com/tools/cost-per-token-calculator.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/tools/inference-calculator-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 0;font-family:var(--sans)}
+.panel{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--panel)}
+.field{margin:0 0 18px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.field .hint{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+.field input[type=number],.field select{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.util{display:flex;gap:12px;align-items:center}
+.util input[type=range]{flex:1;accent-color:var(--accent);min-height:44px}
+.util output{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;font-size:17px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.presets button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.result{position:sticky;top:20px}
+.big{font-size:clamp(44px,8vw,64px);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.big-label{color:var(--muted);font-size:15px;margin:0}
+.lines{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.lines li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lines li span:first-child{color:var(--muted)}
+.lines li span:last-child{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.err{color:var(--accent);font-size:14px;margin:12px 0 0;min-height:1em}
+.share{font:inherit;font-size:14px;background:none;border:0;color:var(--muted);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;cursor:pointer;padding:12px 0 0}
+.upsell{margin:20px 0 0;padding:20px 22px;border:1.5px solid var(--accent);border-radius:16px}
+.upsell h2{font-size:19px;margin:0 0 6px}
+.upsell p{margin:0 0 10px;font-size:15px;color:var(--text)}
+.upsell ul{margin:0 0 16px;padding-left:1.2em;font-size:15px}
+.upsell li{margin:3px 0}
+.step{font-family:var(--sans);font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:56px 0 6px}
+.step-dek{font-family:var(--sans);color:var(--muted);margin:0 0 20px;font-size:16px;max-width:46em}
+textarea{width:100%;font:15px/1.45 var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:220px;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chart{margin:18px 0 0}
+.chart svg{display:block;width:100%;height:220px}
+.chart .ax{stroke:var(--line)}
+.chart text{font:12px var(--sans);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.use{margin:16px 0 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+@media (max-width:820px){.calc{grid-template-columns:1fr}.result{position:static}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="index.html">Tools</a>
+      <a class="hide-sm" href="../index.html#guides">Guides</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <header class="post-head" style="padding-bottom:20px">
+    <p class="kicker"><a href="index.html">Tools</a> · Free calculator</p>
+    <h1>What does one million output tokens cost on your GPUs?</h1>
+    <p class="dek">Step 1 prices a token. Step 2 finds the utilization you really run at. Free, in your browser, nothing is sent anywhere.</p>
+  </header>
+
+  <h2 class="step" style="margin-top:8px">Step 1 · Cost per token</h2>
+  <div class="presets" aria-label="Examples from LavaMoon #1">
+    <button type="button" data-preset="bench">70B on 2×H100, benchmark</button>
+    <button type="button" data-preset="interactive">70B on 2×H100, interactive at 80%</button>
+    <button type="button" data-preset="peak">Same, sized for peak (40%)</button>
+    <button type="button" data-preset="a100">70B on 4×A100, BF16</button>
+    <button type="button" data-preset="small">8B on 1×H100</button>
+  </div>
+  <p class="table-note" style="margin:-10px 0 22px">Examples use the numbers from LavaMoon #1. The A100 and 8B throughputs are LavaMoon estimates, not measurements.</p>
+
+  <section class="calc">
+    <form class="panel" id="f" novalidate onsubmit="return false">
+      <div class="field">
+        <label for="gpu">GPU</label>
+        <select id="gpu">
+          <option value="H100">H100 SXM 80GB</option>
+          <option value="H200">H200 SXM 141GB</option>
+          <option value="B200">B200 180GB</option>
+          <option value="A100">A100 SXM 80GB</option>
+          <option value="L40S">L40S 48GB</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="price">Price per GPU-hour ($)</label>
+        <input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="4.50">
+        <p class="hint" id="price-hint"></p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="gpus">GPUs per replica</label>
+          <input id="gpus" type="number" inputmode="numeric" min="1" step="1" value="2">
+        </div>
+        <div class="field">
+          <label for="tps">Output tokens/s per replica</label>
+          <input id="tps" type="number" inputmode="numeric" min="1" step="1" value="1800">
+        </div>
+      </div>
+      <p class="hint" style="font-size:13px;color:var(--muted);margin:-8px 0 18px;line-height:1.45">One replica is one copy of the model that answers requests on its own. Use the throughput you measured at your latency target, not the peak benchmark.</p>
+      <div class="field">
+        <label for="util">Utilization</label>
+        <div class="util">
+          <input id="util" type="range" min="5" max="100" step="1" value="80" aria-describedby="util-hint">
+          <output id="util-out" for="util">80%</output>
+        </div>
+        <p class="hint" id="util-hint">Share of the GPU-hours you pay for that turn into tokens, averaged over a week. Fleets sized for peak with no scale-down often sit at 25–40%.</p>
+      </div>
+      <div class="field">
+        <label for="monthly">Output tokens per month (optional)</label>
+        <input id="monthly" type="number" inputmode="numeric" min="0" step="1000000" placeholder="e.g. 2000000000">
+        <p class="hint">Add this to see the monthly GPU bill at this cost per token.</p>
+      </div>
+    </form>
+
+    <div class="result">
+      <div class="panel" aria-live="polite">
+        <p class="big-label">Cost per 1M output tokens</p>
+        <p class="big" id="cost">$1.74</p>
+        <ul class="lines">
+          <li><span>Replica cost per hour</span><span id="r-hour">$9.00</span></li>
+          <li><span>Useful output tokens per hour</span><span id="r-tokens">5,184,000</span></li>
+          <li><span>At 100% utilization</span><span id="r-full">$1.39</span></li>
+          <li><span>APIs cheaper than this setup</span><span id="r-api">below $1.74 / 1M</span></li>
+          <li id="r-bill-row" hidden><span>Monthly GPU bill</span><span id="r-bill">$0</span></li>
+        </ul>
+        <p class="err" id="err" role="alert"></p>
+        <button type="button" class="share" id="share">Copy a link to these numbers</button>
+      </div>
+    </div>
+  </section>
+
+
+  <h2 class="step" id="utilization">Step 2 · Your real utilization</h2>
+  <p class="step-dek">Dashboards say "95% busy". Paste your hourly traffic to see how much of the capacity you pay for turns into tokens. It uses the price, GPUs and throughput from step 1. The sample is the average day from LavaMoon #2.</p>
+  <section class="calc">
+    <form class="panel" id="f2" novalidate onsubmit="return false">
+      <div class="row2">
+        <div class="field">
+          <label for="paid">Replicas paid for</label>
+          <input id="paid" type="number" inputmode="numeric" min="0" step="1" value="9">
+        </div>
+        <div class="field">
+          <label for="serving">Replicas serving traffic</label>
+          <input id="serving" type="number" inputmode="numeric" min="0" step="1" value="8">
+        </div>
+      </div>
+      <p class="hint" style="font-size:13px;color:var(--muted);margin:-8px 0 18px;line-height:1.45">Serving replicas are the ones in the load balancer. Paid replicas also count spares, warm standbys and replicas still loading.</p>
+      <div class="field">
+        <label for="hourly">Hourly traffic, one line per hour</label>
+        <textarea id="hourly" spellcheck="false" aria-describedby="hourly-hint"></textarea>
+        <p class="hint" id="hourly-hint">Each line is that hour's average output tokens per second across the fleet. If your replica counts change by hour, write three numbers: <code>tokens/s, paid, serving</code>. Paste 24 hours, a week (168) or up to a month (744).</p>
+      </div>
+      <button type="button" class="share" id="sample">Put the LavaMoon #2 sample back</button>
+    </form>
+
+    <div class="result">
+      <div class="panel" aria-live="polite">
+        <p class="big-label">Fleet utilization</p>
+        <p class="big" id="u-fleet">28.4%</p>
+        <ul class="lines">
+          <li><span>Allocation utilization (serving ÷ paid)</span><span id="u-alloc"></span></li>
+          <li><span>Serving utilization (traffic ÷ serving capacity)</span><span id="u-serve"></span></li>
+          <li><span>Cost per 1M output tokens at this utilization</span><span id="u-cost"></span></li>
+          <li><span>Same hardware at 80% fleet utilization</span><span id="u-cost80"></span></li>
+          <li><span>GPU cost for these <span id="u-hours">24</span> hours</span><span id="u-spend"></span></li>
+          <li><span>Average and busiest hour</span><span id="u-traffic"></span></li>
+        </ul>
+        <div class="chart">
+          <svg id="chart" role="img" aria-label="Average day: traffic against serving capacity and paid capacity, by hour"></svg>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Traffic</span><span><i style="background:var(--ink)"></i>Serving capacity</span><span><i style="background:var(--muted);opacity:.5"></i>Paid capacity</span></div>
+        </div>
+        <p class="err" id="err2" role="alert"></p>
+        <button type="button" class="btn ghost use" id="use">Use this utilization in step 1</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="upsell" style="margin-top:48px">
+    <h2>Liked the try-out? Get the full Excel model.</h2>
+    <p>The <a href="inference-cost-calculator.html">GPU Inference Cost &amp; Utilization Calculator</a> is the workbook this page is cut from. Same formulas, plus:</p>
+    <ul>
+      <li>Which lever to pull first: price, throughput or utilization, each priced and ranked</li>
+      <li>Fleet sizing for your peak, and what autoscaling and batch fill save per day and per year</li>
+      <li>MFU and MBU per replica, and worked H100 vs A100 and 70B vs 8B scenarios</li>
+      <li>Up to 31 days of hourly data, a GPU reference table, and rows for your own setups to compare</li>
+    </ul>
+    <p style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 0"><a class="btn" href="https://lavamoon.gumroad.com/l/gpu-inference-calculator">Get the Excel calculator, $29</a> <span style="font-size:14px;color:var(--muted)">Training a model instead? The <a href="training-cost-planner.html">Training &amp; Fine-Tuning Cost Planner</a>, $39.</span></p>
+  </aside>
+
+  <div class="narrow post" style="padding:0;margin-top:48px">
+    <h2>The formula</h2>
+    <div class="formula">
+      <math display="block"><mrow><mtext>cost per 1M output tokens</mtext><mo>=</mo><mfrac><mrow><mtext>price per GPU-hour</mtext><mo>×</mo><mtext>GPUs per replica</mtext></mrow><mrow><mtext>tokens/s</mtext><mo>×</mo><mn>3600</mn><mo>×</mo><mtext>utilization</mtext></mrow></mfrac><mo>×</mo><mn>1,000,000</mn></mrow></math>
+    </div>
+    <p>Fleet utilization is traffic ÷ (paid replicas × throughput per replica). It is the same formula as the paid workbook and the one behind every number in <a href="../issues/01-where-your-inference-dollars-go.html">LavaMoon #1</a>. All cost is charged to output tokens. Long prompts are not free: they show up as fewer output tokens per second, so measure throughput on your real traffic.</p>
+    <p>The GPU menu only fills in a default price. Default prices are listed on-demand rates read in December 2026, set near the middle of the cheaper clouds. The big clouds charge far more for the same GPU; the <a href="../guides/gpu-cloud-prices.html">GPU price guide</a> has every provider, and the <a href="../guides/self-host-vs-api.html">self-host vs API guide</a> shows where your own GPUs start to beat a per-token API.</p>
+    <p class="table-note" style="margin-top:20px">For planning only; not financial or procurement advice.</p>
+
+    <aside class="subscribe">
+      <h2>Subscribers get 30% off the tools</h2>
+      <p>LavaMoon is a free weekly newsletter on the engineering and economics of AI systems. Every issue ends with a discount code.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe free on Substack</a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="index.html">Tools</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Default prices match the GPU Reference sheet of the paid workbook (listed on-demand, Dec 2026).
+  // Ranges are the lowest and highest on-demand prices across the workbook sources and the GPU price guide.
+  var GPUS = {
+    H100: {price: 4.50, low: 3.25, lowAt: "Verda", high: 12.29, highAt: "Azure"},
+    H200: {price: 4.65, low: 4.00, lowAt: "Verda", high: 13.78, highAt: "Azure"},
+    B200: {price: 8.35, low: 7.69, lowAt: "Lambda", high: 14.38, highAt: "CoreWeave"},
+    A100: {price: 2.70, low: 2.19, lowAt: "RunPod", high: 5.07, highAt: "Google Cloud"},
+    L40S: {price: 1.09, low: 1.09, lowAt: "RunPod", high: 3.77, highAt: "AWS"}
+  };
+  // Worked examples from LavaMoon #1 and the workbook's Scenarios sheet.
+  var PRESETS = {
+    bench:       {gpu: "H100", price: 4.50, gpus: 2, tps: 4200, util: 100},
+    interactive: {gpu: "H100", price: 4.50, gpus: 2, tps: 1800, util: 80},
+    peak:        {gpu: "H100", price: 4.50, gpus: 2, tps: 1800, util: 40},
+    a100:        {gpu: "A100", price: 2.70, gpus: 4, tps: 700,  util: 80},
+    small:       {gpu: "H100", price: 4.50, gpus: 1, tps: 6500, util: 60}
+  };
+
+  function $(id) { return document.getElementById(id); }
+  var el = {gpu: $("gpu"), price: $("price"), gpus: $("gpus"), tps: $("tps"), util: $("util"), monthly: $("monthly")};
+  var usd = function (x, d) { return "$" + x.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); };
+  var int = function (x) { return Math.round(x).toLocaleString("en-US"); };
+
+  // Same formula as the workbook: =Price*GPUs/(TPS*3600*Util)*1000000
+  function costPerMillion(price, gpus, tps, util) { return price * gpus / (tps * 3600 * util) * 1e6; }
+
+  function priceHint() {
+    var g = GPUS[el.gpu.value];
+    $("price-hint").textContent = "Listed on-demand, December 2026: from " + usd(g.low, 2) + " (" + g.lowAt + ") to " +
+      usd(g.high, 2) + " (" + g.highAt + ") per GPU-hour. Put your committed or spot rate here if you have one.";
+  }
+
+  function update() {
+    var price = parseFloat(el.price.value), gpus = parseInt(el.gpus.value, 10),
+        tps = parseFloat(el.tps.value), util = parseInt(el.util.value, 10) / 100,
+        monthly = parseFloat(el.monthly.value);
+    $("util-out").textContent = Math.round(util * 100) + "%";
+    var err = "";
+    if (!(price >= 0)) err = "Enter a price per GPU-hour of 0 or more.";
+    else if (!(gpus >= 1)) err = "A replica needs at least one GPU.";
+    else if (!(tps > 0)) err = "Output tokens per second must be more than zero.";
+    $("err").textContent = err;
+    if (err) { $("cost").textContent = "—"; return; }
+
+    var cost = costPerMillion(price, gpus, tps, util);
+    $("cost").textContent = usd(cost, 2);
+    $("r-hour").textContent = usd(price * gpus, 2);
+    $("r-tokens").textContent = int(tps * 3600 * util);
+    $("r-full").textContent = usd(costPerMillion(price, gpus, tps, 1), 2);
+    $("r-api").textContent = "below " + usd(cost, 2) + " / 1M";
+    var showBill = monthly > 0;
+    $("r-bill-row").hidden = !showBill;
+    if (showBill) $("r-bill").textContent = usd(cost * monthly / 1e6, 0);
+  }
+
+  function setAll(p) {
+    el.gpu.value = p.gpu; el.price.value = p.price.toFixed(2); el.gpus.value = p.gpus;
+    el.tps.value = p.tps; el.util.value = p.util;
+    priceHint(); update();
+  }
+
+  el.gpu.addEventListener("change", function () { el.price.value = GPUS[el.gpu.value].price.toFixed(2); priceHint(); update(); });
+  ["price", "gpus", "tps", "util", "monthly"].forEach(function (k) { el[k].addEventListener("input", update); });
+  document.querySelectorAll("[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () { setAll(PRESETS[b.getAttribute("data-preset")]); });
+  });
+
+  $("share").addEventListener("click", function () {
+    var q = new URLSearchParams({gpu: el.gpu.value, price: el.price.value, gpus: el.gpus.value, tps: el.tps.value, util: el.util.value});
+    if (el.monthly.value) q.set("monthly", el.monthly.value);
+    var url = location.origin + location.pathname + "?" + q.toString();
+    history.replaceState(null, "", url);
+    var btn = $("share");
+    var done = function () { btn.textContent = "Link copied"; setTimeout(function () { btn.textContent = "Copy a link to these numbers"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { btn.textContent = "Link is in the address bar"; });
+    else btn.textContent = "Link is in the address bar";
+  });
+
+  // Read numbers from a shared link, if any.
+  var q = new URLSearchParams(location.search);
+  if (q.has("gpu") && GPUS[q.get("gpu")]) el.gpu.value = q.get("gpu");
+  ["price", "gpus", "tps", "util", "monthly"].forEach(function (k) {
+    var v = q.get(k);
+    if (v !== null && v !== "" && isFinite(Number(v))) el[k].value = v;
+  });
+  priceHint(); update();
+
+  // ---------- Step 2: utilization from hourly traffic (same math as the Weekly Utilization sheet) ----------
+  // Average day from LavaMoon #2 (output tokens/s by hour, mean 4,600, peak 11,500); 9 replicas paid, 8 serving.
+  var SAMPLE = [3200, 2300, 1700, 1300, 1100, 1200, 1700, 2600, 3500, 4200, 4600, 4900,
+                5100, 5000, 4800, 4900, 5300, 6300, 8000, 10000, 11500, 10800, 8200, 5500];
+  (function scaleSample() { // the workbook scales off-peak hours so the daily mean is exactly 4,600
+    var sum = SAMPLE.reduce(function (a, b) { return a + b; }, 0), k = (4600 * 24 - 11500) / (sum - 11500);
+    SAMPLE = SAMPLE.map(function (x) { return x === 11500 ? x : Math.round(x * k); });
+    SAMPLE[14] += 4600 * 24 - SAMPLE.reduce(function (a, b) { return a + b; }, 0);
+  })();
+  var el2 = {paid: $("paid"), serving: $("serving"), hourly: $("hourly")};
+  var pct = function (x) { return (x * 100).toFixed(1) + "%"; };
+  var lastFleet = null;
+
+  function parseHours() {
+    var rows = [], bad = 0, defPaid = parseFloat(el2.paid.value), defServ = parseFloat(el2.serving.value);
+    el2.hourly.value.split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var parts = line.split(/[\s,;\t]+/).map(function (x) { return Number(x.replace(/[$_]/g, "")); });
+      var tps = parts[0], paid = parts.length >= 3 ? parts[1] : defPaid, serv = parts.length >= 3 ? parts[2] : defServ;
+      if (!isFinite(tps) || tps < 0 || !isFinite(paid) || !isFinite(serv)) { bad++; return; }
+      rows.push({tps: tps, paid: paid, serving: serv});
+    });
+    return {rows: rows.slice(0, 744), bad: bad, cut: rows.length > 744};
+  }
+
+  function update2() {
+    var price = parseFloat(el.price.value), gpus = parseInt(el.gpus.value, 10), cap = parseFloat(el.tps.value);
+    var parsed = parseHours(), rows = parsed.rows, err = "";
+    if (!(price >= 0) || !(gpus >= 1) || !(cap > 0)) err = "Fill in price, GPUs per replica and throughput in step 1 first.";
+    else if (!rows.length) err = "Paste at least one hour of traffic.";
+    var note = parsed.bad ? parsed.bad + " line" + (parsed.bad > 1 ? "s" : "") + " skipped because they are not numbers." : "";
+    if (parsed.cut) note += " Only the first 744 hours are used.";
+    $("err2").textContent = err || note;
+    if (err) { $("u-fleet").textContent = "—"; lastFleet = null; draw([]); return; }
+
+    var hours = rows.length, tokens = 0, paidH = 0, servH = 0, peak = 0;
+    rows.forEach(function (r) { tokens += r.tps * 3600; paidH += r.paid; servH += r.serving; peak = Math.max(peak, r.tps); });
+    var alloc = paidH ? servH / paidH : 0,
+        serve = servH ? tokens / (servH * cap * 3600) : 0,
+        fleet = paidH ? tokens / (paidH * cap * 3600) : 0,
+        spend = paidH * gpus * price;
+    lastFleet = fleet;
+    $("u-fleet").textContent = pct(fleet);
+    $("u-alloc").textContent = pct(alloc);
+    $("u-serve").textContent = pct(serve);
+    $("u-cost").textContent = tokens ? usd(spend / tokens * 1e6, 2) : "—";
+    $("u-cost80").textContent = usd(costPerMillion(price, gpus, cap, 0.8), 2);
+    $("u-hours").textContent = int(hours);
+    $("u-spend").textContent = usd(spend, 0);
+    $("u-traffic").textContent = int(tokens / (hours * 3600)) + " / " + int(peak) + " tok/s";
+    if (serve > 1) $("err2").textContent = "Serving utilization is over 100%: traffic is above what the serving replicas can carry at the throughput in step 1. Check the throughput or the replica counts.";
+
+    // Average day by hour of day (line i is hour i mod 24, as on the Hourly Data sheet).
+    var byHour = [];
+    for (var h = 0; h < 24; h++) byHour.push({t: 0, s: 0, p: 0, n: 0});
+    rows.forEach(function (r, i) { var b = byHour[i % 24]; b.t += r.tps; b.s += r.serving * cap; b.p += r.paid * cap; b.n++; });
+    draw(byHour.filter(function (b) { return b.n; }).map(function (b) { return {t: b.t / b.n, s: b.s / b.n, p: b.p / b.n}; }));
+  }
+
+  var svg = $("chart"), lastData = [];
+  function draw(data) {
+    lastData = data;
+    var W = svg.clientWidth || 400, H = 220, L = 52, R = 8, T = 10, B = 26;
+    if (!data.length) { svg.innerHTML = ""; return; }
+    var max = 0;
+    data.forEach(function (d) { max = Math.max(max, d.t, d.s, d.p); });
+    max = max || 1;
+    var step = Math.pow(10, Math.floor(Math.log10(max))), nice = Math.ceil(max / step) * step;
+    var x = function (i) { return L + (data.length > 1 ? i * (W - L - R) / (data.length - 1) : (W - L - R) / 2); };
+    var y = function (v) { return T + (H - T - B) * (1 - v / nice); };
+    var path = function (k) { return data.map(function (d, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(d[k]).toFixed(1); }).join(""); };
+    var out = "";
+    [0, 0.5, 1].forEach(function (f) {
+      var v = nice * f;
+      out += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+             '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v >= 1000 ? Math.round(v / 1000) + "k" : Math.round(v)) + "</text>";
+    });
+    [0, 6, 12, 18, 23].forEach(function (h) {
+      if (h < data.length) out += '<text x="' + x(h) + '" y="' + (H - 6) + '" text-anchor="middle">' + h + ":00</text>";
+    });
+    out += '<path d="' + path("p") + '" fill="none" stroke="var(--muted)" stroke-opacity=".5" stroke-width="2"/>';
+    out += '<path d="' + path("s") + '" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+    out += '<path d="' + path("t") + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = out;
+  }
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { draw(lastData); }); ro.observe(svg); }
+
+  function putSample() { el2.paid.value = 9; el2.serving.value = 8; el2.hourly.value = SAMPLE.join("\n"); update2(); }
+  ["paid", "serving", "hourly"].forEach(function (k) { el2[k].addEventListener("input", update2); });
+  ["price", "gpus", "tps"].forEach(function (k) { el[k].addEventListener("input", update2); });
+  el.gpu.addEventListener("change", update2);
+  document.querySelectorAll("[data-preset]").forEach(function (b) { b.addEventListener("click", update2); });
+  $("sample").addEventListener("click", putSample);
+  $("use").addEventListener("click", function () {
+    if (lastFleet === null) return;
+    el.util.value = Math.max(5, Math.min(100, Math.round(lastFleet * 100)));
+    update(); document.getElementById("cost").scrollIntoView({behavior: "smooth", block: "center"});
+  });
+  putSample();
+})();
+</script>
+</body>
+</html>
