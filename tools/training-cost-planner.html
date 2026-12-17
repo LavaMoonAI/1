@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Training & Fine-Tuning Cost Planner | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon product page for a $39 Excel LLM training and fine-tuning cost planner, with screenshots of its Scenarios and Results sheets, a feature list and a buy button.">
+<meta name="description" content="An Excel planner that turns model size, tokens and GPU choice into FLOPs, GPU-hours, days and dollars for pretraining, full fine-tuning, LoRA and QLoRA.">
+<link rel="canonical" href="https://lavamoonai.com/tools/training-cost-planner.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="LLM Training & Fine-Tuning Cost Planner">
+<meta property="og:description" content="Price a training run before you book the GPUs. $39, Excel.">
+<meta property="og:url" content="https://lavamoonai.com/tools/training-cost-planner.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/tools/training-planner-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="index.html">Tools</a>
+      <a class="hide-sm" href="../index.html#guides">Guides</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <section class="product">
+    <div>
+      <p class="kicker"><a href="index.html">Tools</a> · Excel workbook</p>
+      <h1>LLM Training &amp; Fine-Tuning Cost Planner</h1>
+      <p class="lede">Price a training run before you book the GPUs: napkin cost, realistic cost, and whether it fits in memory.</p>
+      <div class="post">
+        <p>Everyone can multiply 6 × parameters × tokens. The hard part is everything after that: which GPU, what MFU you will really get, how many GPUs the model needs just to fit, and what the run costs once restarts, evals and thrown-away runs are counted. This planner shows you:</p>
+        <ul>
+          <li><strong>Pretraining and continued pretraining cost</strong>: FLOPs, GPU-hours, wall-clock days on your cluster and dollars, with a compute-optimal token hint.</li>
+          <li><strong>Full SFT vs LoRA vs QLoRA, side by side</strong>: memory per GPU, the minimum GPUs that fit, time and cost on the same model and data.</li>
+          <li><strong>Napkin cost vs realistic cost</strong>: an overhead budget for failures, checkpoints, evals and experiments.</li>
+          <li><strong>A memory check</strong> on every run, so you find out before the first out-of-memory crash.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="buy">
+        <p class="price">$39</p>
+        <p class="sub">One-time purchase. Instant download.</p>
+        <!-- GUMROAD: replace href="#buy-training-planner" with the Gumroad product link before publishing -->
+        <a class="btn" href="#buy-training-planner" data-gumroad="buy-training-planner">Buy for $39</a>
+        <ul><li>6 sheets, every formula live</li><li>7 worked scenarios</li><li>Sources sheet with every assumption</li><li>No macros, no sign-up</li></ul>
+      </aside>
+  </section>
+
+  <div class="narrow post">
+    <figure class="shot"><img src="../assets/tools/planner-scenarios.png" alt="Scenarios sheet: seven training runs from an 8B LoRA on one H100 at $40 napkin and $140 realistic cost, to a 70B pretraining run on 2,048 H100s at about $1.9M napkin and $3.3M realistic." width="1400" height="327" loading="lazy"></figure>
+    <figcaption>Seven worked runs, from an 8B LoRA on one H100 ($140 realistic) to a 70B model on 1.4T tokens ($3.3M on H100, $1.8M on B200 in FP8).</figcaption>
+
+    <figure class="shot"><img src="../assets/tools/planner-results.png" alt="Results sheet: an 8B model on 1T tokens needs 4.8e22 FLOPs and 33,704 GPU-hours, $151,668 napkin cost and $267,439 realistic cost." width="1400" height="390" loading="lazy"></figure>
+    <figcaption>The Results sheet for an 8B model on 1T tokens on 256 H100s: $152K for a perfect run, $267K once failures, evals and experiments are counted.</figcaption>
+
+    <h2>What's included</h2>
+    <ul>
+      <li>One Excel workbook (.xlsx), 6 sheets: Start Here, Inputs, Results, Scenarios, GPU Reference, Sources &amp; Assumptions.</li>
+      <li>GPU reference table: H100, H200, B200 and A100 with dense BF16 and FP8 compute from NVIDIA datasheets and listed on-demand prices (December 2026).</li>
+      <li>Five empty scenario rows for your own runs.</li>
+      <li>Built for Excel; also checked in LibreOffice.</li>
+    </ul>
+
+    <h2>Who it's for</h2>
+    <p>ML engineers and researchers planning a fine-tune or a pretraining run, engineering managers who have to put a number on a training budget, and founders deciding between fine-tuning an open model and paying for an API.</p>
+
+    <p class="table-note" style="margin-top:28px">Defaults marked as LavaMoon estimates (fine-tuning MFU, the overhead budget, activation memory, LoRA trainable share) are planning figures, not measurements. Prices are listed on-demand rates read in December 2026; reserved clusters are usually much cheaper. For planning only.</p>
+
+    <aside class="subscribe">
+      <h2>Subscribers get 30% off</h2>
+      <p>LavaMoon is a free weekly newsletter on the engineering and economics of AI systems. Every issue ends with a discount code for the tools.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe free on Substack</a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="index.html">Tools</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+</body>
+</html>

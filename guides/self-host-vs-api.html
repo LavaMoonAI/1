@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-host vs API: where the break-even is | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon guide page on when self-hosting an open LLM beats paying a per-token API. Explains the cost-per-million-tokens formula, compares December 2026 API prices for Llama 3.3 70B (DeepInfra, Parasail, Groq, Fireworks, Together) with self-hosting on H100s at 25, 50 and 80 percent utilization, and shows the monthly token volume where self-hosting breaks even. Minimal article page with MathML formulas and several tables.">
+<meta name="description" content="The formula for self-hosted cost per million tokens, current Llama 3.3 70B API prices, and the utilization and monthly token volume where running your own H100s breaks even.">
+<link rel="canonical" href="https://lavamoonai.com/guides/self-host-vs-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Self-host vs API: where the break-even is">
+<meta property="og:description" content="For a popular open model, the cheapest API beats your own H100s at almost any volume. The formula, the numbers, and when self-hosting still wins.">
+<meta property="og:url" content="https://lavamoonai.com/guides/self-host-vs-api.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="../tools/index.html">Tools</a>
+      <a class="hide-sm" href="../feed.xml">RSS</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article>
+  <header class="post-head narrow">
+    <p class="kicker"><a href="../index.html">LavaMoon</a> · Guide</p>
+    <h1>Self-host vs API: where the break-even is</h1>
+    <p class="dek">For a popular open model, the cheapest shared API beats renting your own H100s at almost any volume. Here is the formula, the numbers, and the cases where self-hosting still wins.</p>
+    <p class="byline">By LavaMoon · <time datetime="2026-12-17">December 17, 2026</time></p>
+  </header>
+
+  <div class="post narrow">
+    <p class="checked"><strong>Last checked: Dec 17, 2026.</strong> API and GPU prices are from the providers’ pages on that date. Throughput figures are estimates, explained below.</p>
+
+    <h2>The short answer</h2>
+    <p>We priced Llama 3.3 70B, one of the most widely served open models. The cheapest API we found charges $0.10 per million input tokens and $0.32 per million output tokens. Self-hosting the same model on two on-demand H100s costs at least $1.39 per million output tokens, even at 100% utilization.</p>
+    <p>So against that API, self-hosting never breaks even on price. Against a pricier API, at about $1.80 per million output tokens, it breaks even at 77% utilization, or about 3.65 billion output tokens a month on one replica.</p>
+    <p>The rest of this page shows how to get those numbers, and how to redo them for your own model and traffic.</p>
+
+    <h2>The formula</h2>
+    <p>A self-hosted model costs you GPU-hours, not tokens. To compare it with an API, turn the hourly bill into a price per million tokens:</p>
+    <div class="formula" role="img" aria-label="Self-hosted cost per 1M output tokens equals GPU price per hour times GPUs per replica, divided by output tokens per second per replica times 3600 times utilization, times one million">
+      <math display="block">
+        <mrow>
+          <mtext>Cost per 1M tokens</mtext><mo>=</mo>
+          <mfrac>
+            <mrow><mtext>GPU $/hr</mtext><mo>×</mo><mtext>GPUs per replica</mtext></mrow>
+            <mrow><mtext>tokens/sec</mtext><mo>×</mo><mn>3600</mn><mo>×</mo><mtext>utilization</mtext></mrow>
+          </mfrac>
+          <mo>×</mo><msup><mn>10</mn><mn>6</mn></msup>
+        </mrow>
+      </math>
+    </div>
+    <p>A replica is one copy of the model that can serve requests on its own. Tokens per second is the output rate one replica sustains at your latency target. Utilization is the share of paid hours it spends doing useful work. <a href="../issues/01-where-your-inference-dollars-go.html">LavaMoon #1</a> walks through each of the four numbers.</p>
+    <p>The break-even point falls straight out of it. Self-hosting is cheaper once your utilization passes:</p>
+    <div class="formula" role="img" aria-label="Break-even utilization equals self-hosted cost per 1M tokens at 100 percent utilization, divided by the API cost per 1M tokens">
+      <math display="block">
+        <mrow>
+          <mtext>Break-even utilization</mtext><mo>=</mo>
+          <mfrac>
+            <mrow><mtext>self-hosted cost at 100% utilization</mtext></mrow>
+            <mrow><mtext>API cost per 1M tokens</mtext></mrow>
+          </mfrac>
+        </mrow>
+      </math>
+    </div>
+    <p>If that comes out above 100%, no amount of traffic makes self-hosting cheaper. You would need cheaper GPUs, more throughput, or a pricier API to compare against.</p>
+
+    <h2>The assumptions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Input</th><th class="n">Value</th><th>Where it comes from</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Model</td><td class="n">Llama 3.3 70B, FP8</td><td>FP8 is what the cheapest APIs serve too</td></tr>
+          <tr><td>GPUs per replica</td><td class="n">2× H100</td><td>FP8 weights are about 70 GB, so two 80 GB H100s fit them plus KV cache</td></tr>
+          <tr><td>GPU price, on-demand</td><td class="n">$4.50/hr</td><td>Nebius $4.50, Lambda $4.59, RunPod $4.39 (<a href="gpu-cloud-prices.html">GPU price guide</a>)</td></tr>
+          <tr><td>GPU price, committed</td><td class="n">$3.45/hr</td><td>Together H100, 31–90 day reservation</td></tr>
+          <tr><td>Throughput, interactive</td><td class="n">1,800 tok/s</td><td>Estimate: about 43% of NVIDIA’s max-load benchmark, to stay under a chat latency target</td></tr>
+          <tr><td>Throughput, batch</td><td class="n">4,200 tok/s</td><td>NVIDIA TensorRT-LLM benchmark, 1,000 tokens in and 1,000 out, no latency limit</td></tr>
+          <tr><td>Hours per month</td><td class="n">730</td><td>365 × 24 ÷ 12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These are the same assumptions as <a href="../issues/01-where-your-inference-dollars-go.html">LavaMoon #1</a>. The throughput numbers are the weakest link. Your serving stack, prompt lengths and latency target can move them a lot in either direction, so measure your own before you decide.</p>
+
+    <h2>What the APIs charge</h2>
+    <p>APIs bill input and output tokens separately. The self-hosting formula charges everything to output tokens, because long prompts show up as lower output throughput. To compare like with like, we add up what an API charges for one million output tokens plus the input tokens that come with them. Here we assume equal input and output, the same 1,000-in, 1,000-out shape as the benchmark.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Provider (Llama 3.3 70B)</th><th class="n">Input per 1M</th><th class="n">Output per 1M</th><th class="n">Cost per 1M output, 1:1 mix</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DeepInfra Turbo (FP8)</td><td class="n">$0.10</td><td class="n">$0.32</td><td class="n">$0.42</td></tr>
+          <tr><td>DeepInfra Turbo, Flex tier</td><td class="n">$0.08</td><td class="n">$0.256</td><td class="n">$0.34</td></tr>
+          <tr><td>Parasail (FP8)<sup>1</sup></td><td class="n">$0.22</td><td class="n">$0.50</td><td class="n">$0.72</td></tr>
+          <tr><td>Groq<sup>2</sup></td><td class="n">$0.59</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td>Fireworks, size-tier rate<sup>3</sup></td><td class="n">$0.90</td><td class="n">$0.90</td><td class="n">$1.80</td></tr>
+          <tr><td>Together AI<sup>4</sup></td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-note">
+      <ol>
+        <li>Parasail prices are from Artificial Analysis’s provider comparison; we did not read Parasail’s own page. Secondary source.</li>
+        <li>Groq’s own model list shows “Contact sales” for this model and a speed of about 280 tokens per second per request. The $0.59 input price is from Artificial Analysis, which did not show an output price.</li>
+        <li>Fireworks no longer offers Llama 3.3 70B serverless. $0.90 per million tokens is its published rate for base models above 16B parameters that have no individual listing, used here as a stand-in for a pricier API.</li>
+        <li>Together now serves Llama 3.3 70B on dedicated endpoints only, priced per GPU-hour ($5.49 for an H100), so there is no per-token price to compare.</li>
+      </ol>
+    </div>
+    <p>Two of the best-known inference providers, Fireworks and Together, now rent this model only by the GPU-hour. That is a hint that per-token margins on it are thin.</p>
+
+    <h2>What self-hosting costs</h2>
+    <p>Here is the formula filled in, in dollars per million output tokens:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Setup (2× H100 per replica)</th><th class="n">25%</th><th class="n">50%</th><th class="n">80%</th><th class="n">100%</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Interactive, on-demand $4.50</td><td class="n">$5.56</td><td class="n">$2.78</td><td class="n">$1.74</td><td class="n">$1.39</td></tr>
+          <tr><td>Interactive, committed $3.45</td><td class="n">$4.26</td><td class="n">$2.13</td><td class="n">$1.33</td><td class="n">$1.06</td></tr>
+          <tr><td>Batch, on-demand $4.50</td><td class="n">$2.38</td><td class="n">$1.19</td><td class="n">$0.74</td><td class="n">$0.60</td></tr>
+          <tr><td>Batch, committed $3.45</td><td class="n">$1.83</td><td class="n">$0.91</td><td class="n">$0.57</td><td class="n">$0.46</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Even the best row, batch work on committed GPUs at full utilization, lands at $0.46. That is just above DeepInfra’s $0.42. And 100% utilization is a number you only reach on paper.</p>
+
+    <h2>Break-even utilization</h2>
+    <p>Divide the 100% column by each API’s cost per million output tokens:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Compared with</th><th class="n">Interactive, $4.50</th><th class="n">Interactive, $3.45</th><th class="n">Batch, $3.45</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DeepInfra, $0.42</td><td class="n">never (331%)</td><td class="n">never (254%)</td><td class="n">never (109%)</td></tr>
+          <tr><td>Parasail, $0.72</td><td class="n">never (193%)</td><td class="n">never (148%)</td><td class="n">63%</td></tr>
+          <tr class="hl"><td>Fireworks tier, $1.80</td><td class="n">77%</td><td class="n">59%</td><td class="n">25%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Against the cheapest APIs, an interactive service cannot win on price. A steady batch workload on committed GPUs can beat a mid-priced API if you keep the GPUs more than about two-thirds busy.</p>
+
+    <h2>The monthly volume where it breaks even</h2>
+    <p>One replica on two on-demand H100s costs $9.00 an hour, or $6,570 a month, whether you use it or not. At 1,800 output tokens per second it can produce at most about 4.73 billion output tokens a month.</p>
+    <p>An API bill grows with every token. So the break-even volume is the monthly GPU bill divided by the API’s cost per million tokens: $6,570 ÷ $1.80 is about 3.65 billion output tokens a month, or roughly 120 million a day.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Output tokens per month (plus equal input)</th><th class="n">DeepInfra API</th><th class="n">Fireworks-tier API</th><th class="n">Self-host, one replica</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.5 billion</td><td class="n">$210</td><td class="n">$900</td><td class="n">$6,570</td></tr>
+          <tr><td>1 billion</td><td class="n">$420</td><td class="n">$1,800</td><td class="n">$6,570</td></tr>
+          <tr><td>2 billion</td><td class="n">$840</td><td class="n">$3,600</td><td class="n">$6,570</td></tr>
+          <tr class="hl"><td>3.65 billion (break-even)</td><td class="n">$1,533</td><td class="n">$6,570</td><td class="n">$6,570</td></tr>
+          <tr><td>4.5 billion (95% of one replica)</td><td class="n">$1,890</td><td class="n">$8,100</td><td class="n">$6,570</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On committed GPUs at $3.45, the replica costs $5,037 a month and the break-even against the Fireworks tier drops to about 2.8 billion output tokens.</p>
+    <p>A real service also needs a second replica for failover. That doubles the fixed bill and doubles the break-even volume, but the break-even utilization stays the same. Utilization is the number to watch, not volume alone.</p>
+
+    <h2>When self-hosting wins anyway</h2>
+    <ul>
+      <li><strong>Your model is not on a shared API.</strong> A fine-tune, a distilled model, or an open model that some providers only serve on dedicated GPUs, as Fireworks and Together do with Llama 3.3 70B.</li>
+      <li><strong>Data cannot leave your cloud.</strong> Compliance or customer contracts can rule out a third-party API at any price.</li>
+      <li><strong>You have steady batch work.</strong> Nightly scoring, evaluation or data labeling can keep committed GPUs busy, which is where the batch rows above start to compete.</li>
+      <li><strong>You need control the API will not give you.</strong> Rate limits, a latency target, a pinned model version, or custom decoding.</li>
+    </ul>
+
+    <h2>What this leaves out</h2>
+    <p><strong>Prompt-heavy traffic.</strong> With 5,000 tokens in and 500 out, throughput drops to about 900 output tokens per second at max load. Self-hosting then costs $2.78 per million output tokens at 100% utilization on on-demand H100s. DeepInfra would charge $1.32 for the same work. The API still wins.</p>
+    <p><strong>People and tooling.</strong> Someone has to run the fleet: autoscaling, upgrades, on-call. None of that is in the GPU price, and all of it pushes the break-even further out.</p>
+    <p><strong>Price changes.</strong> API prices for open models have fallen fast, and GPU prices move too. Rerun the numbers each quarter.</p>
+
+    <aside class="tool-box">
+      <h2>Run this on your own numbers</h2>
+      <p>Put in your model, GPU price, measured throughput and traffic mix, and see your break-even utilization and monthly volume against any API price.</p>
+      <ul>
+        <li><a href="../tools/inference-cost-calculator.html">LavaMoon inference cost calculator</a>: the full spreadsheet, with a self-host vs API break-even tab.</li>
+        <li><a href="../tools/free-utilization-sheet.html">Free utilization sheet</a>: the four-number formula from issue #1, ready to fill in.</li>
+      </ul>
+    </aside>
+
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://deepinfra.com/meta-llama/Llama-3.3-70B-Instruct-Turbo">DeepInfra: Llama 3.3 70B Instruct Turbo</a>: input, output and Flex prices, FP8</li>
+      <li><a href="https://artificialanalysis.ai/models/llama-3-3-instruct-70b/providers">Artificial Analysis: Llama 3.3 70B providers</a>: Parasail prices and Groq input price (secondary)</li>
+      <li><a href="https://console.groq.com/docs/models">Groq supported models</a>: Llama 3.3 70B Versatile listing and speed</li>
+      <li><a href="https://docs.fireworks.ai/serverless/pricing">Fireworks serverless pricing</a>: size-tier rates; <a href="https://fireworks.ai/models/fireworks/llama-v3p3-70b-instruct">Fireworks Llama 3.3 70B page</a>: serverless not supported</li>
+      <li><a href="https://www.together.ai/models/llama-3-3-70b">Together AI: Llama 3.3 70B</a>: dedicated only; <a href="https://www.together.ai/pricing">Together AI pricing</a>: dedicated endpoint GPU prices; <a href="https://together.ai/instant">Together Instant Clusters</a>: H100 reservation price</li>
+      <li><a href="gpu-cloud-prices.html">LavaMoon GPU price guide</a>: H100 on-demand prices and their sources</li>
+      <li><a href="../issues/01-where-your-inference-dollars-go.html">LavaMoon #1</a>: throughput assumptions, from <a href="https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/developer-guide/perf-overview.html">NVIDIA’s TensorRT-LLM performance overview</a></li>
+    </ul>
+
+    <aside class="subscribe">
+      <h2>Get the next issue by email</h2>
+      <p>One issue every Monday on the engineering and economics of AI systems. Free.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe on Substack</a>
+    </aside>
+
+    <nav class="pager" aria-label="More from LavaMoon">
+      <a href="gpu-cloud-prices.html">← GPU cloud prices</a>
+      <a href="../index.html#issues">All issues →</a>
+    </nav>
+  </div>
+</article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+</body>
+</html>

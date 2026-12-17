@@ -18,6 +18,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="LavaMoon" href="feed.xml">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/guides.css">
 </head>
 <body>
 <header class="top">
@@ -25,6 +26,8 @@
     <a class="brand" href="index.html" aria-label="LavaMoon home"><picture><source srcset="assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
     <nav class="nav">
       <a href="#issues">Issues</a>
+      <a href="tools/index.html">Tools</a>
+      <a class="hide-sm" href="#guides">Guides</a>
       <a class="hide-sm" href="feed.xml">RSS</a>
       <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
     </nav>
@@ -59,6 +62,38 @@
       </li>
     </ul>
 
+
+    <h2 class="section-title" id="tools">Tools</h2>
+    <ul class="cards" style="margin-top:12px">
+      <li><span class="tag">Excel · $29</span><h2><a href="tools/inference-cost-calculator.html">GPU Inference Cost &amp; Utilization Calculator</a></h2><p>Your real cost per 1M output tokens, and which lever to pull first.</p></li>
+      <li><span class="tag">Excel · $39</span><h2><a href="tools/training-cost-planner.html">LLM Training &amp; Fine-Tuning Cost Planner</a></h2><p>Pretraining, SFT, LoRA and QLoRA: GPU-hours, days, memory fit and dollars.</p></li>
+      <li><span class="tag">Excel · Free</span><h2><a href="tools/free-utilization-sheet.html">Free GPU utilization sheet</a></h2><p>A week of hourly traffic in, the three honest utilization numbers out.</p></li>
+    </ul>
+
+    <h2 class="section-title" id="guides">Guides</h2>
+    <ul class="issues">
+      <li>
+        <a href="guides/gpu-cloud-prices.html">
+          <span class="num">→</span>
+          <div>
+            <h2>H100, H200 and B200 cloud prices (December 2026)</h2>
+            <p>On-demand price per GPU-hour across ten clouds, every number sourced.</p>
+          </div>
+          <time datetime="2026-12-17">Updated Dec 17</time>
+        </a>
+      </li>
+      <li>
+        <a href="guides/self-host-vs-api.html">
+          <span class="num">→</span>
+          <div>
+            <h2>Self-host vs API: where the break-even is</h2>
+            <p>The utilization and monthly token volume where your own GPUs beat a per-token API.</p>
+          </div>
+          <time datetime="2026-12-17">Updated Dec 17</time>
+        </a>
+      </li>
+    </ul>
+
     <div class="about">
       <div>
         <h3>What it covers</h3>
@@ -79,7 +114,7 @@
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 LavaMoon</span>
-    <span><a href="feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+    <span><a href="tools/index.html">Tools</a> · <a href="feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
   </div>
 </footer>
 </body>

@@ -1,0 +1,39 @@
+/* Extra styles for /guides pages. Loaded after site.css. */
+.checked{font-family:var(--sans);font-size:15px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px}
+.checked strong{color:var(--ink)}
+.table-note{font-family:var(--sans);font-size:14px;color:var(--muted);line-height:1.55;margin:-12px 0 28px}
+.table-note p,.table-note li{color:var(--muted)}
+.table-note ul{padding-left:1.2em;margin:6px 0 0}
+td.na{color:var(--muted);text-align:right}
+.tool-box{margin:48px 0 0;padding:24px 28px;border:1.5px solid var(--accent);border-radius:16px;font-family:var(--sans)}
+.tool-box h2{margin:0 0 6px;font-size:22px}
+.tool-box p{margin:0 0 14px;color:var(--text);font-size:16px}
+.tool-box ul{margin:0;padding-left:1.2em;font-size:16px}
+.tool-box li{margin:4px 0}
+/* /tools pages */
+.product{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start;padding:56px 0 8px}
+.product h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;font-weight:700}
+.product .lede{font-size:19px;color:var(--muted);margin:0 0 20px}
+.buy{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--panel);font-family:var(--sans);position:sticky;top:20px}
+.buy .price{font-size:36px;font-weight:700;margin:0 0 2px;font-variant-numeric:tabular-nums}
+.buy .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.buy .btn{width:100%;justify-content:center}
+.buy ul{list-style:none;padding:0;margin:16px 0 0;font-size:14px;color:var(--muted)}
+.buy li{margin:4px 0}
+.buy li::before{content:"✓ ";color:var(--accent)}
+.shot{margin:28px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%}
+figure{margin:0}
+figcaption{font-family:var(--sans);font-size:14px;color:var(--muted);margin:8px 2px 0}
+.cards{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cards li{border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px;font-family:var(--sans)}
+.cards h2{font-size:20px;line-height:1.25;margin:0}
+.cards p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.cards .tag{font-size:13px;font-weight:600;color:var(--accent)}
+.cards .price{font-weight:700;font-size:18px}
+.home-tools{margin-top:56px}
+@media (max-width:820px){
+  .product{grid-template-columns:1fr;gap:24px;padding-top:40px}
+  .buy{position:static}
+  .cards{grid-template-columns:1fr}
+}

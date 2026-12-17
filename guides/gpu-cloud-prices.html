@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H100, H200 and B200 cloud prices (December 2026) | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon guide page comparing on-demand cloud GPU prices per GPU-hour in December 2026 for NVIDIA H100, H200, B200, A100 and L40S across AWS, Google Cloud, Azure, Oracle, CoreWeave, Lambda, RunPod, Nebius, Together AI and Fireworks, with notes on node-to-GPU conversion, spot and committed pricing, and why cost per token matters more than hourly price. Minimal article page with one large price table and a sources list.">
+<meta name="description" content="On-demand H100, H200, B200, A100 and L40S prices per GPU-hour across AWS, Google Cloud, Azure, Oracle, CoreWeave, Lambda, RunPod, Nebius and Together, checked December 17, 2026, with sources.">
+<link rel="canonical" href="https://lavamoonai.com/guides/gpu-cloud-prices.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="H100, H200 and B200 cloud prices (December 2026)">
+<meta property="og:description" content="On-demand price per GPU-hour across ten clouds. The same H100 costs from $3.99 to $12.29 an hour.">
+<meta property="og:url" content="https://lavamoonai.com/guides/gpu-cloud-prices.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="../tools/index.html">Tools</a>
+      <a class="hide-sm" href="../feed.xml">RSS</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article>
+  <header class="post-head narrow">
+    <p class="kicker"><a href="../index.html">LavaMoon</a> · Guide</p>
+    <h1>H100, H200 and B200 cloud prices (December 2026)</h1>
+    <p class="dek">The same H100 costs anywhere from $3.99 to $12.29 an hour, depending on where you rent it. Here is the on-demand price per GPU-hour across ten clouds, with every number sourced.</p>
+    <p class="byline">By LavaMoon · <time datetime="2026-12-17">December 17, 2026</time></p>
+  </header>
+
+  <div class="post narrow">
+    <p class="checked"><strong>Last checked: Dec 17, 2026.</strong> Prices change often. Each figure below links back to the page it came from, so you can check it yourself.</p>
+
+    <h2>The short version</h2>
+    <ul>
+      <li><strong>H100:</strong> $3.99 to $4.59 per GPU-hour at the neoclouds (Together, RunPod, Nebius, Lambda). $6.88 to $12.29 at the big three and Oracle.</li>
+      <li><strong>H200:</strong> $5.29 to $5.99 at the neoclouds, $7.91 to $13.78 at the big three.</li>
+      <li><strong>B200:</strong> $7.69 (Lambda) to about $14.40 (AWS, CoreWeave). Roughly 1.7x to 2.3x the H100 price at the same provider.</li>
+    </ul>
+    <p>The hyperscaler price is higher partly because you are renting a whole 8-GPU server with its CPUs, memory, local disks and fast networking bundled in. That is a real difference. It is not a 3x difference in what you get.</p>
+
+    <h2>On-demand price per GPU-hour</h2>
+    <p>All prices are on-demand, in US dollars, per GPU per hour. Where a provider only sells 8-GPU nodes, we divided the node price by 8.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Provider</th><th class="n">H100</th><th class="n">H200</th><th class="n">B200</th><th class="n">A100 80GB</th><th class="n">L40S</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AWS<sup>1</sup></td><td class="n">$6.88</td><td class="n">$7.91</td><td class="n">$14.24</td><td class="n">$3.43</td><td class="n">$3.77</td></tr>
+          <tr><td>Google Cloud<sup>2</sup></td><td class="n">$11.06</td><td class="n">$10.60</td><td class="na">—</td><td class="n">$5.07</td><td class="na">—</td></tr>
+          <tr><td>Microsoft Azure<sup>3</sup></td><td class="n">$12.29</td><td class="n">$13.78</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td>Oracle Cloud<sup>4</sup></td><td class="n">$10.00</td><td class="n">$10.00</td><td class="n">$14.00</td><td class="n">$4.00</td><td class="n">$3.50</td></tr>
+          <tr><td>CoreWeave<sup>5</sup></td><td class="n">$8.07</td><td class="n">$8.14</td><td class="n">$14.38</td><td class="n">$4.24</td><td class="n">$3.30</td></tr>
+          <tr><td>Lambda<sup>6</sup></td><td class="n">$4.59</td><td class="na">—</td><td class="n">$7.69</td><td class="n">$3.19</td><td class="na">—</td></tr>
+          <tr><td>RunPod<sup>7</sup></td><td class="n">$4.39</td><td class="n">$5.29</td><td class="n">$8.99</td><td class="n">$2.19</td><td class="n">$1.09</td></tr>
+          <tr><td>Nebius<sup>8</sup></td><td class="n">$4.50</td><td class="n">$5.40</td><td class="n">$8.50</td><td class="na">—</td><td class="n">from $1.55</td></tr>
+          <tr><td>Together AI<sup>9</sup></td><td class="n">$3.99</td><td class="n">$5.99</td><td class="n">$9.29</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td>Fireworks AI<sup>10</sup></td><td class="n">$8.00</td><td class="n">$8.00</td><td class="n">$13.00</td><td class="na">—</td><td class="na">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-note">
+      <p>A dash means we could not find a public on-demand price we trust. It does not mean the GPU is unavailable.</p>
+      <ol>
+        <li>AWS, us-east-1 Linux on-demand, per node ÷ 8: p5.48xlarge (H100) $55.04, p5en.48xlarge (H200) $63.30, p6-b200.48xlarge (B200) $113.93, p4de.24xlarge (A100 80GB) $27.45, g6e.48xlarge (L40S) $30.13. Read from Vantage’s instance pages, which republish AWS’s price list; secondary source.</li>
+        <li>Google Cloud, per machine ÷ 8, presumed us-central1: a3-highgpu-8g (H100) $88.49, a3-ultragpu-8g (H200) $84.81, a2-ultragpu-8g (A100 80GB) $40.55. Read from Google’s accelerator-optimized pricing page; our copy of the page was from late October 2026 and its tables do not label the region. The B200 (a4-highgpu-8g) row did not read cleanly, so we left it blank. Google does not offer the L40S.</li>
+        <li>Azure, East US pay-as-you-go, per VM ÷ 8: ND96isr H100 v5 $98.32, ND96isr H200 v5 $110.24. Read from Vantage; secondary source. Azure’s A100 VM we found (ND96asr A100 v4, $27.20) uses the 40 GB A100, about $3.40 per GPU, so it is not in the 80 GB column.</li>
+        <li>Oracle prices per GPU-hour. Oracle’s own price list did not show GPU prices to our reader, so these come from a Thunder Compute roundup last reviewed Oct 1, 2026 that cites Oracle’s price list; secondary source.</li>
+        <li>CoreWeave, per 8-GPU instance ÷ 8: HGX H100 $64.56, HGX H200 $65.12, HGX B200 $115.04, A100 $33.92, L40S $26.40. The page does not say whether its A100 is 40 GB or 80 GB.</li>
+        <li>Lambda lists one price per GPU for its instances (H100 and A100 80 GB are HGX/SXM). No public H200 or L40S on-demand price.</li>
+        <li>RunPod Secure Cloud on-demand pods, single GPU: H100 SXM, H200, B200, A100 SXM. RunPod also lists H100 PCIe at $2.89 and H100 NVL at $3.19. Its multi-node clusters cost more: H100 SXM $5.27, H200 $6.35.</li>
+        <li>Nebius on-demand per GPU-hour. L40S is “from” $1.55 (Intel host) or $1.82 (AMD host).</li>
+        <li>Together AI Instant Clusters, on-demand per GPU-hour. Together’s dedicated inference endpoints cost more: H100 $5.49.</li>
+        <li>Fireworks prices GPUs for its managed model deployments, which include the serving stack. Not a bare-metal rental, so not directly comparable.</li>
+      </ol>
+    </div>
+
+    <h2>How to read this table</h2>
+    <h3>On-demand, committed and spot are three different prices</h3>
+    <p>On-demand is the list price: start and stop any time. It is the easiest number to compare and the one fewest large teams actually pay.</p>
+    <p><strong>Committed</strong> capacity trades flexibility for a lower rate. Together lists H100 at $3.69 for a 3–30 day reservation and $3.45 for 31–90 days, down from $3.99 on-demand. Google’s page listed a 3-year commitment on a3-highgpu-8g at $38.86 per machine, about $4.86 per GPU, against $11.06 on-demand.</p>
+    <p><strong>Spot</strong> (or preemptible) capacity is cheaper again but can be taken back at short notice. AWS p5.48xlarge spot was $27.93 per node, about $3.49 per GPU, roughly half of on-demand. Spot suits batch jobs and training with good checkpoints, not a latency-sensitive API.</p>
+
+    <h3>Per GPU vs per node</h3>
+    <p>AWS, Google, Azure, Oracle and CoreWeave sell H100s and newer in 8-GPU servers. If you need one GPU, you still pay for eight. The neoclouds rent single GPUs, which matters a lot when you are prototyping or serving a small model.</p>
+
+    <h3>Cost per token matters more than cost per hour</h3>
+    <p>The hourly price is only one of four numbers that set what you pay per token. The others are throughput per replica, GPUs per replica and utilization. Take Llama 3.3 70B in FP8 on two H100s serving about 1,800 output tokens per second at 80% utilization, the interactive case from <a href="../issues/01-where-your-inference-dollars-go.html">LavaMoon #1</a>. At $4.50 per GPU-hour that costs about $1.74 per million output tokens. At $11.06 it costs about $4.27.</p>
+    <p>That is a big gap. But the same issue shows that letting utilization fall from 80% to 25% costs you more than the whole price difference between a neocloud and a hyperscaler. Shop for price, then spend your engineering time on utilization and throughput.</p>
+
+    <h3>Is the B200 worth twice the price?</h3>
+    <p>At Lambda a B200 costs 1.68x an H100. At Nebius it is 1.89x. A B200 lowers your cost per token only if it delivers more than that multiple in tokens per second on your model, at your latency target. Benchmark both on your own traffic before you switch a fleet.</p>
+
+    <aside class="tool-box">
+      <h2>Run this on your own numbers</h2>
+      <p>Plug in your GPU price, throughput and utilization and see your cost per million tokens, side by side for different clouds.</p>
+      <ul>
+        <li><a href="../tools/inference-cost-calculator.html">LavaMoon inference cost calculator</a>: the full spreadsheet, with provider comparison and break-even tabs.</li>
+        <li><a href="../tools/free-utilization-sheet.html">Free utilization sheet</a>: the four-number formula from issue #1, ready to fill in.</li>
+      </ul>
+    </aside>
+
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://instances.vantage.sh/aws/ec2/p5.48xlarge">Vantage: AWS p5.48xlarge</a>, <a href="https://instances.vantage.sh/aws/ec2/p5en.48xlarge">p5en.48xlarge</a>, <a href="https://instances.vantage.sh/aws/ec2/p6-b200.48xlarge">p6-b200.48xlarge</a>, <a href="https://instances.vantage.sh/aws/ec2/p4de.24xlarge">p4de.24xlarge</a>, <a href="https://instances.vantage.sh/aws/ec2/g6e.48xlarge">g6e.48xlarge</a>: AWS on-demand and spot (secondary)</li>
+      <li><a href="https://cloud.google.com/products/compute/pricing/accelerator-optimized">Google Cloud accelerator-optimized pricing</a>: A3, A3 Ultra and A2 Ultra machine prices, spot and commitments</li>
+      <li><a href="https://instances.vantage.sh/azure/vm/nd96isrh100-v5">Vantage: Azure ND96isr H100 v5</a>, <a href="https://instances.vantage.sh/azure/vm/nd96isrh200-v5">ND96isr H200 v5</a>, <a href="https://instances.vantage.sh/azure/vm/nd96asr">ND96asr A100 v4</a>: Azure pay-as-you-go (secondary)</li>
+      <li><a href="https://thundercompute.com/blog/oracle-cloud-oci-gpu-pricing">Thunder Compute: Oracle Cloud GPU pricing 2026</a>: OCI per-GPU prices (secondary; <a href="https://www.oracle.com/cloud/price-list/">Oracle’s price list</a> did not render GPU prices for us)</li>
+      <li><a href="https://www.coreweave.com/pricing">CoreWeave pricing</a>: 8-GPU instance prices</li>
+      <li><a href="https://lambda.com/pricing">Lambda pricing</a>: on-demand per-GPU prices</li>
+      <li><a href="https://www.runpod.io/pricing">RunPod pricing</a>: Secure Cloud pod and cluster prices</li>
+      <li><a href="https://nebius.com/prices">Nebius prices</a>: on-demand per-GPU prices</li>
+      <li><a href="https://together.ai/instant">Together AI Instant Clusters</a> and <a href="https://www.together.ai/pricing">Together AI pricing</a>: on-demand, reserved and dedicated-endpoint prices</li>
+      <li><a href="https://www.fireworks.ai/pricing">Fireworks AI pricing</a>: on-demand deployment GPU prices</li>
+    </ul>
+
+    <aside class="subscribe">
+      <h2>Get the next issue by email</h2>
+      <p>One issue every Monday on the engineering and economics of AI systems. Free.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe on Substack</a>
+    </aside>
+
+    <nav class="pager" aria-label="More from LavaMoon">
+      <a href="../index.html#issues">← All issues</a>
+      <a href="self-host-vs-api.html">Self-host vs API: where the break-even is →</a>
+    </nav>
+  </div>
+</article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+</body>
+</html>
