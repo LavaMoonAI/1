@@ -1,15 +1,29 @@
 /* LavaMoon site styles. One file, no build step. */
 :root{
-  color-scheme:dark;
-  --bg:#0e1116;      /* same ink as the logo background */
-  --panel:#161a21;
-  --line:#262b34;
-  --ink:#f2f3f5;
-  --muted:#9aa1ad;
-  --accent:#ff5a36;  /* lava, used sparingly */
+  color-scheme:light dark;
+  --bg:#ffffff;
+  --panel:#f6f7f9;
+  --line:#e4e7ec;
+  --ink:#0e1116;     /* same ink as the logo */
+  --text:#2b3038;
+  --dek:#4a515c;
+  --muted:#5f6773;
+  --accent:#d6401c;  /* lava, used sparingly */
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
   --serif:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Georgia,serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1116;
+    --panel:#161a21;
+    --line:#262b34;
+    --ink:#f2f3f5;
+    --text:#e4e6ea;
+    --dek:#c9ced6;
+    --muted:#9aa1ad;
+    --accent:#ff5a36;
+  }
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
@@ -26,12 +40,13 @@ img{max-width:100%;height:auto}
 .top{border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
 .brand{display:block;line-height:0}
+.brand img,.brand picture{display:block}
 .brand img{height:30px;width:auto}
 .nav{display:flex;gap:22px;align-items:center;font-size:15px}
 .nav a{text-decoration:none;color:var(--muted)}
 .nav a:hover{color:var(--ink)}
 .btn{display:inline-block;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-decoration:none;padding:10px 18px;border-radius:999px;line-height:1.3;min-height:44px;display:inline-flex;align-items:center}
-.btn:hover{background:var(--accent);color:#fff}
+.btn:hover{background:var(--accent);color:var(--bg)}
 .nav .btn{color:var(--bg)}
 .foot{border-top:1px solid var(--line);margin-top:96px;padding:32px 0 48px;color:var(--muted);font-size:14px}
 .foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -62,12 +77,12 @@ img{max-width:100%;height:auto}
 .kicker{color:var(--muted);font-size:15px;margin:0 0 14px}
 .kicker a{color:var(--muted)}
 .post-head h1{font-size:clamp(32px,5.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 18px;font-weight:700}
-.dek{font:italic 20px/1.5 var(--serif);color:#c9ced6;margin:0 0 22px}
+.dek{font:italic 20px/1.5 var(--serif);color:var(--dek);margin:0 0 22px}
 .byline{color:var(--muted);font-size:15px;margin:0}
 .post{font-family:var(--serif);font-size:19px;line-height:1.7}
 .post h2{font-family:var(--sans);font-size:26px;line-height:1.25;margin:48px 0 12px;letter-spacing:-.01em}
 .post h3{font-family:var(--sans);font-size:20px;line-height:1.3;margin:36px 0 8px}
-.post p,.post li{color:#e4e6ea}
+.post p,.post li{color:var(--text)}
 .post ul,.post ol{padding-left:1.3em}
 .post li{margin:6px 0}
 .post strong{color:var(--ink)}
