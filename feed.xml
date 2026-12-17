@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>LavaMoon</title>
+    <link>https://lavamoonai.com/</link>
+    <atom:link href="https://lavamoonai.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>The engineering and economics of AI systems: training, inference, and the research that changes both.</description>
+    <language>en</language>
+    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 -0800</lastBuildDate>
+    <!-- ITEMS: newest first. Add one <item> per issue and update lastBuildDate. -->
+    <item>
+      <title>LavaMoon #1: Where your inference dollars actually go</title>
+      <link>https://lavamoonai.com/issues/01-where-your-inference-dollars-go.html</link>
+      <guid isPermaLink="true">https://lavamoonai.com/issues/01-where-your-inference-dollars-go.html</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 -0800</pubDate>
+      <description>Same model, same GPUs, a 9x difference in cost per token. Four numbers explain the gap, and most teams only watch one of them.</description>
+    </item>
+  </channel>
+</rss>

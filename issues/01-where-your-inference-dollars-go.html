@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LavaMoon #1: Where your inference dollars actually go</title>
+<meta name="claude:search" content="Issue 1 of LavaMoon, a newsletter on the engineering and economics of AI systems. A long-form article on what drives the cost of serving LLM tokens: GPU price, throughput, utilization and GPUs per replica, with a worked example for Llama 3.3 70B on H100s. Dark, minimal blog article page.">
+<meta name="description" content="Same model, same GPUs, a 9x difference in cost per token. Four numbers explain the gap, and most teams only watch one of them.">
+<link rel="canonical" href="https://lavamoonai.com/issues/01-where-your-inference-dollars-go.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="LavaMoon #1: Where your inference dollars actually go">
+<meta property="og:description" content="Same model, same GPUs, a 9x difference in cost per token. Four numbers explain the gap.">
+<meta property="og:url" content="https://lavamoonai.com/issues/01-where-your-inference-dollars-go.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-12-17">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><img src="../assets/lavamoon-wordmark.svg" alt="LavaMoon" width="112" height="30"></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a class="hide-sm" href="../feed.xml">RSS</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article>
+  <header class="post-head narrow">
+    <p class="kicker"><a href="../index.html#issues">LavaMoon</a> · Issue #1</p>
+    <h1>Where your inference dollars actually go</h1>
+    <p class="dek">Same model, same GPUs, a 9x difference in cost per token. Four numbers explain the gap, and most teams only watch one of them.</p>
+    <p class="byline">By LavaMoon · <time datetime="2026-12-17">December 17, 2026</time></p>
+  </header>
+
+  <div class="post narrow">
+    <h2>Two teams, one model, a 9x bill</h2>
+    <p>Two teams serve the same 70B model on the same H100s. One pays about $0.60 per million output tokens. The other pays more than $5.</p>
+    <p>Neither team is being overcharged by its cloud. The difference sits in four numbers, and the one most teams watch, the GPU’s hourly price, is the one with the least room to move.</p>
+    <p>This is the first issue of LavaMoon, a newsletter about the engineering and economics of AI systems: training, inference, and the research that changes both. We start with inference cost because it is the line item that grows with every user you add. It is also where small engineering choices move the bill the most.</p>
+    <p>By the end of this issue you should be able to put your own numbers into one formula and see which lever is worth pulling first.</p>
+
+    <h2>One formula, four numbers</h2>
+    <p>Strip away the pricing pages and dashboards, and the cost of serving a token comes down to this:</p>
+    <div class="formula" role="img" aria-label="Cost per 1M output tokens equals GPU price per hour times GPUs per replica, divided by output tokens per second per replica times 3600 times utilization, times one million">
+      <math display="block">
+        <mrow>
+          <mtext>Cost per 1M output tokens</mtext><mo>=</mo>
+          <mfrac>
+            <mrow><mtext>GPU price per hour</mtext><mo>×</mo><mtext>GPUs per replica</mtext></mrow>
+            <mrow><mtext>output tokens/sec per replica</mtext><mo>×</mo><mn>3600</mn><mo>×</mo><mtext>utilization</mtext></mrow>
+          </mfrac>
+          <mo>×</mo><msup><mn>10</mn><mn>6</mn></msup>
+        </mrow>
+      </math>
+    </div>
+    <p>A replica is one copy of the model that can answer requests on its own. The top of the fraction is what that copy costs you per hour. The bottom is how many tokens it actually produces in that hour.</p>
+    <ul>
+      <li><strong>GPU price per hour</strong>: what you pay for each GPU, whether on-demand, committed or spot.</li>
+      <li><strong>GPUs per replica</strong>: how many GPUs one copy of the model needs, set mostly by model size and precision.</li>
+      <li><strong>Throughput per replica</strong>: the output tokens per second the replica sustains under your latency target, not its peak.</li>
+      <li><strong>Utilization</strong>: the share of paid hours the replica spends doing useful work.</li>
+    </ul>
+    <p>The formula charges everything to output tokens. Input tokens are not free: long prompts take GPU time during prefill, and that shows up as lower output throughput. Counting this way is honest, because you pay for GPU-hours, not for tokens.</p>
+
+    <h2>The four levers</h2>
+    <h3>1. GPU price: a 2–3x spread, and a hard ceiling</h3>
+    <p>On-demand H100 prices vary widely by provider. In late 2026, <a href="https://runpod.io/articles/alternatives/best-gpu-cloud-providers-for-ai-and-ml">RunPod</a> lists H100 SXM at $4.39 per GPU-hour and <a href="https://lambda.com/pricing">Lambda</a> lists HGX H100 at $4.59. <a href="https://www.spheron.network/blog/h100-price-per-hour-2026/">One 2026 comparison</a> put Google’s A3 near $3 and Azure’s ND H100 v5 near $7. <a href="https://aws.amazon.com/blogs/aws/announcing-up-to-45-price-reduction-for-amazon-ec2-nvidia-gpu-accelerated-instances">AWS cut P5 on-demand prices by 44%</a> in June 2025, and committed or spot capacity can bring the effective rate down to roughly $2–3.</p>
+    <p>Price is the lever everyone looks at first, because it is on the invoice. It is also the lever with the lowest ceiling: shopping around rarely buys more than 2–3x.</p>
+
+    <h3>2. Throughput per replica: where engineering pays</h3>
+    <p>On a given GPU, tokens per second depend on model size, precision, batch size and the serving stack. NVIDIA’s <a href="https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/developer-guide/perf-overview.html">TensorRT-LLM reference numbers</a> show the scale. With 1,000 tokens in and 1,000 out, Llama 3.1 8B in FP8 on one H100 produces about 15,200 output tokens per second. Llama 3.3 70B in FP8 on two H100s produces about 4,200.</p>
+    <p>The shape of your traffic matters as much as the model. The same 70B setup drops to about 900 output tokens per second when each request carries 5,000 tokens of input and 500 of output. Long prompts spend GPU time in prefill, and retrieval and agent workloads are prompt-heavy.</p>
+    <p>Those are maximum-throughput figures: requests arrive as fast as the server can take them, with no latency limit. A production service has a latency target, and that caps how large a batch can grow. For an interactive chat product, I plan with 40–50% of the benchmark number.</p>
+
+    <h3>3. Utilization: the lever teams forget</h3>
+    <p>Utilization is the share of paid GPU time spent generating tokens. You size the fleet for peak traffic plus latency headroom, then pay for all of it around the clock. Consumer traffic can swing several times between its daily peak and trough, so a fleet sized for peak with no scale-down can easily average under half.</p>
+    <p>Utilization divides the whole bill. Going from 40% to 80% halves your cost per token without touching the model or the hardware.</p>
+
+    <h3>4. GPUs per replica: the price of splitting a model</h3>
+    <p>A 70B model in 16-bit weights needs about 140 GB for weights alone, more than one 80 GB H100 holds, so it gets split across GPUs with tensor parallelism. FP8 cuts the weights to about 70 GB. That lets the model run on two H100s, with room for the KV cache, instead of four.</p>
+    <p>Splitting a model adds communication between GPUs, so four GPUs rarely give twice the throughput of two. Every extra GPU in a replica has to earn its place in throughput or latency.</p>
+
+    <h2>A worked example: Llama 3.3 70B on two H100s</h2>
+    <p>Here is the formula filled in for one replica of Llama 3.3 70B in FP8 on two H100s. I use $4.50 per GPU-hour, between RunPod’s and Lambda’s listed on-demand prices, so one replica costs $9.00 an hour.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Scenario</th><th class="n">Output tokens/sec per replica</th><th class="n">Utilization</th><th class="n">Cost per 1M output tokens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Benchmark: max load, 1,000 in / 1,000 out</td><td class="n">4,200</td><td class="n">100%</td><td class="n">$0.60</td></tr>
+          <tr><td>Interactive serving under a latency target</td><td class="n">1,800</td><td class="n">80%</td><td class="n">$1.74</td></tr>
+          <tr><td>Same, sized for peak with no scale-down</td><td class="n">1,800</td><td class="n">40%</td><td class="n">$3.47</td></tr>
+          <tr class="hl"><td>Same, mostly idle overnight</td><td class="n">1,800</td><td class="n">25%</td><td class="n">$5.56</td></tr>
+          <tr><td>Prompt-heavy: 5,000 in / 500 out, max load</td><td class="n">900</td><td class="n">100%</td><td class="n">$2.78</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The first row is the number a benchmark gives you. The fourth is what a real team can end up paying. The gap is more than 9x, and none of it comes from the GPU’s hourly price. The interactive throughput of 1,800 tokens per second is my estimate, about 43% of the benchmark figure; your serving stack and latency target will move it.</p>
+    <p>Now pull the price lever on the third row. Moving from $4.50 to $2.50 per GPU-hour, roughly what committed or spot capacity costs, brings $3.47 down to $1.93. That is a real saving. Raising utilization from 40% to 80% at the original price gets you to $1.74, further than the price change did, and the two stack.</p>
+
+    <h2>Three common mistakes</h2>
+    <ol>
+      <li><strong>Comparing only hourly prices.</strong> A cheaper GPU-hour on a slower stack can cost more per token. Compare cost per million tokens on your own traffic.</li>
+      <li><strong>Planning with peak throughput.</strong> Benchmark throughput assumes an endless queue and no latency limit. Size your fleet with throughput measured at your p95 latency target.</li>
+      <li><strong>Ignoring the headroom you pay for.</strong> Capacity held for peaks and for latency is billed every hour. Count it through utilization, then decide how much to win back with autoscaling, off-peak batch jobs, or a smaller model for easy requests.</li>
+    </ol>
+
+    <h2>Run it on your own numbers</h2>
+    <p>Put the formula in a spreadsheet with four input cells: price per GPU-hour, GPUs per replica, output tokens per second at your latency target, and average utilization over a week. Then move each input by 20% and watch which one moves the cost most. For most teams the order is utilization, then throughput, then price.</p>
+
+    <h2>Next issue</h2>
+    <p>Next time we go deep on utilization: how to measure it honestly, why the utilization number in nvidia-smi can look healthy while most of the GPU sits idle, and the moves that raise it most.</p>
+    <p>One ask before you go. What is your cost per million tokens, and which of the four numbers surprised you? If you read this by email, just reply. I read every reply, and the patterns will shape future issues.</p>
+    <p class="signoff">— LavaMoon</p>
+
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://nvidia.github.io/TensorRT-LLM/1.2.0rc3/developer-guide/perf-overview.html">NVIDIA TensorRT-LLM performance overview</a>: Llama 3.3 70B and Llama 3.1 8B FP8 throughput on H100</li>
+      <li><a href="https://lambda.com/pricing">Lambda GPU cloud pricing</a>: HGX H100 on-demand price</li>
+      <li><a href="https://runpod.io/articles/alternatives/best-gpu-cloud-providers-for-ai-and-ml">RunPod GPU cloud comparison, updated Dec 15, 2026</a>: H100 SXM on-demand price</li>
+      <li><a href="https://aws.amazon.com/blogs/aws/announcing-up-to-45-price-reduction-for-amazon-ec2-nvidia-gpu-accelerated-instances">AWS: up to 45% price reduction for NVIDIA GPU instances</a>: P5 on-demand cut</li>
+      <li><a href="https://www.spheron.network/blog/h100-price-per-hour-2026/">Spheron: H100 price per hour 2026</a>: Google Cloud and Azure H100 prices</li>
+    </ul>
+
+    <aside class="subscribe">
+      <h2>Get the next issue by email</h2>
+      <p>One issue every Monday on the engineering and economics of AI systems. Free.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe on Substack</a>
+    </aside>
+
+    <nav class="pager" aria-label="More issues">
+      <a href="../index.html#issues">← All issues</a>
+      <a href="https://lavamoon.substack.com/p/where-your-inference-dollars-actually">Read on Substack</a>
+    </nav>
+  </div>
+</article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+</body>
+</html>
