@@ -452,7 +452,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('survive.' + k, JSON.stringify(v)); } catch (e) {} },
 };
 const qs = new URLSearchParams(location.search);
-let lang = store.get('lang', null) || (qs.get('lang') === 'zh' || /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+let lang = ['zh', 'en'].includes(qs.get('lang')) ? qs.get('lang') : store.get('lang', null) || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
 const friendEnd = ENDINGS.includes(qs.get('r')) ? qs.get('r') : null;
 let S = null, phase = 'intro', left = TURN_SEC, last = 0, raf = 0, locked = false, paused = false, wait = 0;
 const T = () => TXT[lang];
@@ -550,7 +550,7 @@ function finish() {
 function renderEnd() {
   const end = S.ending, [name, quip] = T().end[end];
   const status = S.fail ? T().failedOn(T().dayLong[S.failDay]) : T().kept;
-  const url = PAGE + '?r=' + end + (lang === 'zh' ? '&lang=zh' : '');
+  const url = PAGE + '?r=' + end + '&lang=' + lang;
   board.innerHTML = `<div class="result" id="result">
       <p class="k">${T().you} · ${status}</p>
       <h2>${esc(name)}</h2><p class="quip">${esc(quip)}</p>
