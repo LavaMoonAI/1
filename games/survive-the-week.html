@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Survive the Week: what kind of tech worker are you? | LavaMoon</title>
+<meta name="claude:search" content="Survive the Week (打工人生存周), a free one-minute browser game from LavaMoon: messages from your manager, PM, teammates, the on-call pager and home arrive Monday to Friday, each with a 10-second timer and three replies. Four meters (energy, impact, team, life), eleven endings such as The Grinder, The Glue and The Boundary Setter, a shareable result card, English and Chinese.">
+<meta name="description" content="A one-minute browser game: get through a week of meetings, pages and 4:55 PM messages, then find out what kind of tech worker you are. English and Chinese.">
+<link rel="canonical" href="https://lavamoonai.com/games/survive-the-week.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Survive the Week: what kind of tech worker are you?">
+<meta property="og:description" content="Ten messages, ten seconds each, five workdays. Find your type: The Grinder, The Glue, The Boundary Setter and eight more. Free, one minute, works on your phone.">
+<meta property="og:url" content="https://lavamoonai.com/games/survive-the-week.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/games/survive-the-week-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Survive the Week: what kind of tech worker are you?">
+<meta name="twitter:description" content="Ten messages, ten seconds each. Find your work-week type.">
+<meta name="twitter:image" content="https://lavamoonai.com/assets/games/survive-the-week-cover.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.game-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:26px 0 12px}
+.game-head h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px}
+.game-head p{margin:0;color:var(--muted);font-size:16px;max-width:36em;line-height:1.5}
+.lang{font:600 14px var(--sans);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.lang:hover{border-color:var(--accent);color:var(--accent)}
+.sw{max-width:560px;margin:0 auto;font-family:var(--sans);scroll-margin-top:6px}
+.board{position:relative;border:1.5px solid var(--line);background:var(--panel);border-radius:20px;padding:14px;min-height:min(620px,calc(100svh - 150px));display:flex;flex-direction:column;gap:12px;-webkit-user-select:none;user-select:none}
+.week{display:flex;gap:6px}
+.week span{flex:1;text-align:center;font:600 13px/1 var(--sans);padding:8px 0;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.week span.done{color:var(--ink)}
+.week span.now{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.meter{font-size:13px;line-height:1.3}
+.meter .lab{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:4px}
+.meter .lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .45s}
+.m-e .bar i{background:#e0a100}.m-i .bar i{background:#3b7ddd}.m-r .bar i{background:#22a06b}.m-l .bar i{background:#d9468f}
+.meter.low .lab b{color:var(--accent)}
+.meter.low .bar i{background:var(--accent)}
+.msg{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;position:relative}
+.from{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.from .av{width:36px;height:36px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.from b{color:var(--ink);display:block;font-size:15px}
+.text{font-size:19px;line-height:1.45;margin:10px 0 12px;font-weight:600;color:var(--ink);min-height:2.9em}
+.timer{height:5px;background:var(--line);border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--ink);border-radius:99px}
+.timer.hurry i{background:var(--accent)}
+.opts{display:grid;gap:8px;margin-top:auto}
+.opts button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 16px/1.3 var(--sans);cursor:pointer;display:flex;gap:12px;align-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.opts button:hover:not(:disabled){border-color:var(--accent)}
+.opts button:active:not(:disabled){transform:scale(.98)}
+.opts button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opts button:disabled{cursor:default}
+.opts button.picked{background:var(--ink);color:var(--bg)}
+.opts button.dim{opacity:.35}
+.opts kbd{font:600 12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px;flex:none}
+.opts button.picked kbd{color:var(--bg);border-color:var(--bg)}
+.fx{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;justify-content:center}
+.fx span{font:700 13px var(--sans);padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);animation:pop .35s ease-out}
+.fx span.up{color:#1f8a5b}.fx span.down{color:var(--accent)}
+.fx span.ghost{color:var(--muted)}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.screen{margin:auto 0;text-align:center;padding:10px 6px}
+.screen h2{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+.screen p{color:var(--text);margin:0 0 12px;font-size:16px;line-height:1.55}
+.screen .small{font-size:14px;color:var(--muted)}
+.go{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;min-height:54px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 18px var(--sans);cursor:pointer;touch-action:manipulation}
+.sec{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;min-height:48px;border:1.5px solid var(--ink);border-radius:14px;background:var(--bg);color:var(--ink);font:600 15px var(--sans);cursor:pointer;text-decoration:none;touch-action:manipulation}
+.sec:hover{border-color:var(--accent);color:var(--accent)}
+.go:focus-visible,.sec:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.friend{border:1.5px dashed var(--accent);border-radius:12px;padding:8px 12px;font-size:15px;color:var(--ink);margin:0 0 12px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;text-align:left;font-size:14px;color:var(--text);margin:4px 0 12px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.daybig{font-size:clamp(46px,12vw,72px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:0 0 8px;color:var(--ink)}
+.result{background:linear-gradient(160deg,#141a33 0%,#2b1d46 60%,#4a1f3a 100%);color:#fff;border-radius:18px;padding:22px 20px 16px;text-align:left;position:relative;overflow:hidden}
+.result::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffe6cf 0 32%,rgba(255,110,50,.45) 33%,rgba(255,110,50,0) 70%)}
+.result .k{font-size:13px;letter-spacing:.04em;color:#c9c3dd;margin:0 0 6px;position:relative}
+.result h2{font-size:clamp(30px,8vw,40px);line-height:1.1;margin:0 0 8px;color:#fff;position:relative}
+.result .quip{font-size:16px;line-height:1.5;color:#ece8f6;margin:0 0 14px;max-width:24em;position:relative}
+.result .meters .lab{color:#c9c3dd}.result .meters .lab b{color:#fff}
+.result .bar{background:rgba(255,255,255,.16)}
+.result .meter.low .lab b{color:#ff8a6b}.result .meter.low .bar i{background:#ff7a55}
+.result .stats{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.result .stats span{font-size:13px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;color:#f2eff9}
+.result .mark{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#a9a2c2;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.result .mark b{color:#fff;font-weight:700}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center;min-height:1.2em}
+.unlock{font-size:14px;color:var(--muted);margin:12px 0 0;text-align:center}
+.after{font-size:14px;margin:12px 0 0;text-align:center;color:var(--muted)}
+.keys{color:var(--muted);font-size:14px;margin:8px 0 0;text-align:center}
+.explain{max-width:700px;margin:40px auto 0;font-family:var(--sans)}
+.explain h2{font-size:22px;margin:0 0 8px}
+.explain p{color:var(--text);margin:0 0 14px}
+.explain .rules{padding-left:1.2em;margin:0 0 14px;color:var(--text)}
+.explain .rules li{margin:4px 0}
+.cta{margin:24px 0 0;padding:22px;border:1.5px solid var(--accent);border-radius:16px}
+.cta h2{font-size:20px;margin:0 0 6px}
+.cta p{margin:0 0 14px;font-size:16px}
+.cta .btn{margin:0 8px 8px 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+@media (max-width:640px){
+  .game-head{padding:16px 0 10px}
+  .game-head p{font-size:15px}
+  .board{padding:12px;border-radius:16px;gap:10px;min-height:calc(100svh - 120px)}
+  .text{font-size:18px}
+  .opts button{min-height:56px;font-size:16px}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="../tools/index.html">Tools</a>
+      <a class="hide-sm" href="../index.html#guides">Guides</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="game-head">
+    <div>
+      <p class="kicker" style="margin:0 0 6px"><a href="../index.html">LavaMoon</a> · <span data-t="kicker">Game</span></p>
+      <h1 data-t="title">Survive the Week</h1>
+      <p data-t="dek">Ten messages, ten seconds each, Monday to Friday. Find out what kind of tech worker you are.</p>
+    </div>
+    <button class="lang" id="lang" type="button">中文</button>
+  </div>
+
+  <section class="sw" id="game" aria-label="Survive the Week game">
+    <div class="board" id="board" aria-live="polite"></div>
+    <p class="keys" data-t="keys">Keyboard: press 1, 2 or 3 to reply.</p>
+  </section>
+
+  <section class="explain">
+    <h2 data-t="howH">How it works</h2>
+    <ul class="rules">
+      <li data-t="r1">Two messages land each workday: your manager, a PM, teammates, the on-call pager, home.</li>
+      <li data-t="r2">You have 10 seconds to pick one of three replies. If the timer runs out, you've left it on read.</li>
+      <li data-t="r3">Every reply moves four meters: energy, impact, team and life. If any one hits zero, your week ends early.</li>
+      <li data-t="r4">Your type comes from the replies you lean toward. There are eleven endings, and each week deals different messages.</li>
+    </ul>
+    <div class="cta">
+      <h2 data-t="ctaH">One more game, about GPUs</h2>
+      <p data-t="ctaP">In Peak Hour you run the GPUs behind a chatbot for a day and try to serve every request at the lowest cost.</p>
+      <a class="btn" href="peak-hour.html" data-t="ctaA">Play Peak Hour</a>
+      <a class="btn ghost" href="../tools/cost-per-token-calculator.html" data-t="ctaB">Free GPU cost calculator</a>
+    </div>
+    <aside class="subscribe">
+      <h2 data-t="subH">Get one issue every Monday</h2>
+      <p data-t="subP">LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe" data-t="subA">Subscribe free on Substack</a>
+    </aside>
+  </section>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../tools/index.html">Tools</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+<script>
+(() => {
+// ===== LOGIC START (pure game rules; also used by the balance test) =====
+const METERS = ['e', 'i', 'r', 'l'], START = 60, PER_DAY = 2, DAYS = 5, TURN_SEC = 10;
+const TAGS = ['grind', 'slack', 'people', 'boundary', 'fire'];
+const TIMEOUT = {tag: 'ghost', fx: {r: -7, i: -3}};
+// day: 'mon' or 'fri' pins an event to that day; noMon keeps it off Monday
+const E = (id, day, clock, ic, from, text, opts) => ({id, day, clock, ic, from, text, opts});
+const O = (tag, fx, zh, en, st) => ({tag, fx, zh, en, st: st || {}});
+const EVENTS = [
+  E('cal', 'mon', '09:00', '📅', {zh: '日历', en: 'Calendar'},
+    {zh: '周一 9 点，日历被塞了 6 个会，有两个还撞了。', en: 'Monday, 9 AM. Six meetings landed on your calendar, and two overlap.'}, [
+    O('grind', {e: -14, i: 4, r: 4, l: -3}, '全参加，撞的开两个窗口', 'Attend all six, two tabs at once', {m: 6}),
+    O('boundary', {e: -4, i: 5, r: -10}, '挑 3 个重要的，其他点暂定', 'Pick three, mark the rest tentative', {m: 3}),
+    O('slack', {e: 6, i: -12}, '全接受，关摄像头放空', 'Accept all, camera off, zone out', {m: 6})]),
+  E('standup', 'any', '09:30', '🧍', {zh: '站会', en: 'Standup'},
+    {zh: '轮到你了，昨天其实啥也没做完。', en: "Your turn. Nothing from yesterday is actually done."}, [
+    O('people', {r: 8, i: 2}, '如实说卡住了，请人帮忙', "Say you're stuck and ask for help", {m: 1}),
+    O('slack', {e: 4, i: -8, r: -2}, '“还在推进，快好了”', '"Making progress, almost there"', {m: 1}),
+    O('grind', {e: -12, i: 9, l: -6}, '今晚熬夜补完', 'Stay up tonight to finish it', {m: 1, h: 3})]),
+  E('doc', 'any', '11:00', '🧑‍💼', {zh: '经理', en: 'Your manager'},
+    {zh: '这周能先写一版明年规划吗？就一个小文档。', en: "Can you draft next year's plan this week? Just a short doc."}, [
+    O('grind', {e: -10, i: 12, l: -6}, '好的，今天给你', "Sure, you'll have it today", {h: 2}),
+    O('boundary', {i: 6, r: 2}, '可以，但别的要往后推', 'Yes, if something else moves back'),
+    O('slack', {e: 5, i: -14}, '好的（拖到周五再说）', 'Sure (and leave it till Friday)')]),
+  E('partner', 'any', '14:10', '🆘', {zh: '隔壁组', en: 'Partner team'},
+    {zh: '你们的接口是不是挂了？我们这边一直报错😭', en: 'Is your API down? We keep getting errors 😭'}, [
+    O('fire', {e: -10, i: 8, r: 8}, '马上上去查', 'Jump in and debug now', {h: 1}),
+    O('boundary', {r: -12, l: 3, e: 2}, '先开个工单，按流程走', 'Please file a ticket first'),
+    O('slack', {e: 3, r: -4}, '转给今天的 oncall', "Forward it to today's on-call")]),
+  E('newhire', 'any', '10:20', '🐣', {zh: '新同事', en: 'New teammate'},
+    {zh: '请问那个服务本地怎么跑起来？我搞了一上午了。', en: "How do I run that service locally? I've been stuck all morning."}, [
+    O('people', {r: 12, e: -6, i: -2}, '拉个会手把手带', 'Hop on a call and walk them through', {m: 1}),
+    O('boundary', {r: 2, e: 1}, '甩个文档链接', 'Send them the setup doc'),
+    O('grind', {i: 7, e: -8, r: 4, l: -3}, '顺手把文档重写了', 'Rewrite the setup doc while you are at it', {h: 1})]),
+  E('pm', 'any', '15:00', '📋', {zh: 'PM', en: 'PM'},
+    {zh: '老板想下周 demo，这周五前能做完吗？原计划是下个月。', en: 'Leadership wants a demo next week. Can it ship by Friday? The plan said next month.'}, [
+    O('grind', {i: 12, e: -15, l: -16}, '拼一下，能做', 'Push hard, we can do it', {h: 8}),
+    O('boundary', {i: 6, r: 2}, '砍需求，只做核心', 'Cut scope to the core'),
+    O('people', {r: 6, i: 3}, '拉上经理一起谈排期', 'Bring your manager in to reset the date', {m: 1})]),
+  E('pager', 'noMon', '02:13', '🚨', {zh: 'Oncall 告警', en: 'On-call pager'},
+    {zh: '凌晨 2:13，告警响了。', en: '2:13 AM. The pager goes off.'}, [
+    O('fire', {e: -15, i: 10}, '爬起来修', 'Get up and fix it', {h: 2}),
+    O('slack', {e: -2, i: -12, r: -4}, '像是误报，静音接着睡', 'Looks like noise. Mute it, sleep'),
+    O('grind', {e: -20, i: 14, l: -3}, '修完顺手写复盘', 'Fix it, then write the postmortem', {h: 3})]),
+  E('pr', 'any', '16:00', '👀', {zh: '同事', en: 'Teammate'},
+    {zh: '帮我 review 个 PR 呗，就 2,000 行。', en: "Can you review my PR? It's only 2,000 lines."}, [
+    O('people', {r: 10, e: -10}, '逐行认真看', 'Read every line', {h: 1}),
+    O('slack', {r: 4, i: -10}, 'LGTM 👍', 'LGTM 👍'),
+    O('boundary', {r: -6, i: 5}, '请他拆成小 PR', 'Ask them to split it up')]),
+  E('offsite', 'any', '13:00', '🎳', {zh: '全组邮件', en: 'Team email'},
+    {zh: '今天下午团建，自愿参加（但经理会去）。', en: 'Team outing this afternoon. Optional (your manager is going).'}, [
+    O('people', {r: 10, e: -5}, '去，顺便跟经理聊两句', 'Go, and chat with your manager'),
+    O('grind', {i: 6, r: -6, l: -3}, '不去，活还没干完', 'Skip it, too much work', {h: 1}),
+    O('boundary', {l: 10, r: -10}, '不去，准点下班', 'Skip it and log off on time')]),
+  E('skip', 'any', '11:40', '😶', {zh: '老板的老板', en: 'Your skip-level'},
+    {zh: '“hey, quick question 👀” 然后就没下文了。', en: '"hey, quick question 👀" ...and then nothing.'}, [
+    O('grind', {e: -8, i: 4, l: -3}, '秒回，盯着屏幕等', 'Reply instantly and stare at the screen'),
+    O('boundary', {i: 3, e: 2}, '淡定回：hi! what’s up?', 'Calmly reply "hi! what\'s up?"'),
+    O('people', {r: 6, e: -3}, '截图发同事群：救命', 'Screenshot it to your work friends: help')]),
+  E('home', 'any', '18:30', '🏠', {zh: '家里', en: 'Home'},
+    {zh: '说好今晚一起吃饭，你几点到？', en: 'We said dinner together tonight. What time will you be home?'}, [
+    O('boundary', {l: 15, i: -3}, '准时到，手机静音', 'On time, phone on silent'),
+    O('grind', {l: -19, i: 6}, '晚一小时，先写完', 'An hour late, finishing something', {h: 1}),
+    O('fire', {l: -6, i: 5, e: -4}, '到了，但边吃边处理线上问题', 'On time, but fixing prod at the table', {h: 1})]),
+  E('perf', 'any', '17:00', '📝', {zh: '绩效系统', en: 'Review tool'},
+    {zh: '自评明天截止，还一个字没写。', en: "Self-review is due tomorrow. You haven't written a word."}, [
+    O('grind', {i: 12, e: -12, l: -3}, '熬夜写成大作', 'Stay up and write an epic', {h: 3}),
+    O('boundary', {i: 6}, '列三个影响数字就交', 'List three impact numbers and submit'),
+    O('people', {r: 8, i: 4}, '找同事互写 peer review', 'Trade peer reviews with a teammate')]),
+  E('f455', 'fri', '16:55', '⏰', {zh: '经理', en: 'Your manager'},
+    {zh: '周五 4:55：“走之前能看一下这个吗？不急。”', en: 'Friday, 4:55 PM: "Could you look at this before you go? No rush."'}, [
+    O('grind', {l: -16, i: 6}, '看完再走', 'Look at it, then leave', {h: 1}),
+    O('boundary', {l: 6, r: 1}, '回：周一第一件事看', 'Reply: first thing Monday'),
+    O('slack', {l: 8, r: -6}, '假装已经下线了', 'Pretend you already logged off')]),
+  E('deploy', 'fri', '15:30', '🚀', {zh: '群消息', en: 'Team chat'},
+    {zh: '有人想周五下午上线一个“小改动”。', en: 'Someone wants to ship a "tiny change" on Friday afternoon.'}, [
+    O('boundary', {r: -6, i: 5}, '拦住：周五不上线', 'Stop it: no Friday deploys'),
+    O('fire', {e: -10, r: 8}, '陪他一起盯上线', 'Stay and watch the rollout with them', {h: 2}),
+    O('slack', {l: 6, i: -14}, '让他上，你先撤', 'Let them ship, you head out')]),
+  E('cover', 'fri', '14:00', '🙏', {zh: '群消息', en: 'Team chat'},
+    {zh: '周末谁能帮我顶一下 oncall？家里有点事。', en: 'Can anyone cover my on-call this weekend? Family thing.'}, [
+    O('people', {r: 12, l: -12}, '我来', "I'll do it", {h: 6}),
+    O('boundary', {r: 4}, '换班：下次你顶我', 'Trade: you take one of mine'),
+    O('slack', {r: -8, l: 4}, '假装没看见', "Pretend you didn't see it")]),
+  E('recruiter', 'any', '12:10', '📞', {zh: '猎头', en: 'Recruiter'},
+    {zh: '有个机会了解一下吗？总包涨 30%。', en: 'Open to a chat? The package is 30% higher.'}, [
+    O('boundary', {e: -3, l: 3, i: 1}, '约个电话听听', 'Book a call, just to listen'),
+    O('grind', {i: 4, e: -2, l: -3}, '已读，继续干活', 'Read it, keep working'),
+    O('people', {r: 7}, '推荐给正在看机会的同事', "Refer a friend who's looking")]),
+  E('meta', 'any', '10:00', '🗓️', {zh: '日历', en: 'Calendar'},
+    {zh: '一个 30 人的会，议题是下次会议什么时候开。', en: 'A 30-person meeting about when to hold the next meeting.'}, [
+    O('grind', {e: -7, i: 2, l: -3}, '认真听，做笔记', 'Listen closely and take notes', {m: 1}),
+    O('slack', {i: 5, r: -2}, '静音，偷偷写代码', 'Mute and quietly write code', {m: 1}),
+    O('boundary', {r: -6, i: 3, e: 4}, '提议在文档里异步定', 'Suggest deciding it async in a doc', {m: 1})]),
+  E('lunch', 'any', '12:30', '🍱', {zh: '你的胃', en: 'Your stomach'},
+    {zh: '12:30 了，你还没吃午饭。', en: "12:30 PM and you haven't eaten."}, [
+    O('grind', {e: -3, i: 4, l: -3}, '桌前边吃边写', 'Eat at your desk, keep typing'),
+    O('people', {r: 8, e: 3}, '和组里一起出去吃', 'Go out with the team'),
+    O('boundary', {e: 10, l: 3}, '自己出去散个步', 'Take a walk on your own')]),
+  E('comments', 'any', '15:40', '💬', {zh: '设计文档', en: 'Design doc'},
+    {zh: '你的设计文档收到了 47 条评论。', en: 'Your design doc just got 47 comments.'}, [
+    O('grind', {e: -10, i: 8, l: -3}, '逐条回复', 'Reply to every one', {h: 2}),
+    O('people', {r: 6, e: -3}, '约个会一次过完', 'Book a meeting to go through them', {m: 1}),
+    O('boundary', {i: 4, r: -4}, '只回关键的 5 条', 'Answer the five that matter')]),
+  E('reorg', 'any', '16:30', '☕', {zh: '茶水间', en: 'Office kitchen'},
+    {zh: '听说下个月要重组。', en: "Word is there's a reorg next month."}, [
+    O('grind', {i: 8, e: -8, l: -3}, '赶紧做出点成绩', 'Rush to ship something visible', {h: 2}),
+    O('boundary', {i: 2, r: 2}, '1:1 直接问经理', 'Ask your manager in your 1:1', {m: 1}),
+    O('slack', {r: 6, i: -10, e: 2}, '进小群一起吃瓜', 'Join the group chat to speculate')]),
+  E('coffee', 'any', '14:40', '☕', {zh: '别组的 senior', en: 'A senior from another team'},
+    {zh: '约你 coffee chat 聊聊。', en: 'Wants to grab a coffee chat with you.'}, [
+    O('people', {r: 8, e: -2, i: 2}, '去，聊聊职业规划', 'Go and talk about career growth', {m: 1}),
+    O('boundary', {e: 3}, '改到下周', 'Move it to next week'),
+    O('grind', {r: -4, i: 3, l: -3}, '去，但开着电脑', 'Go, with your laptop open', {m: 1})]),
+  E('laptop', 'any', '17:20', '💻', {zh: '你的电脑', en: 'Your laptop'},
+    {zh: '系统要强制重启更新，还剩 5 分钟。', en: 'Forced restart for updates in 5 minutes.'}, [
+    O('boundary', {e: 6}, '保存好，起身倒杯水', 'Save, stand up, get some water'),
+    O('grind', {e: -4, i: 3, l: -3}, '推迟，再推迟', 'Snooze it, again and again'),
+    O('slack', {e: 5, i: -4, l: 2}, '让它重启，正好歇会儿', 'Let it restart and take a break')]),
+  E('incident', 'any', '10:50', '🔥', {zh: '告警群', en: 'Alerts channel'},
+    {zh: '线上出问题了，用户已经在网上骂了。', en: 'Production is broken and users are complaining online.'}, [
+    O('fire', {e: -14, i: 12, r: 6}, '冲进 war room 带头修', 'Jump into the war room and lead', {h: 2}),
+    O('people', {r: 8, e: -4}, '帮大家同步进度', 'Post status updates for everyone'),
+    O('slack', {e: 2, i: -8, r: -3}, '围观，等别人修', 'Watch and wait for someone else')]),
+  E('friend', 'any', '19:30', '⛰️', {zh: '朋友', en: 'A friend'},
+    {zh: '周末去爬山吗？好久没见了。', en: "Hiking this weekend? It's been ages."}, [
+    O('boundary', {l: 12, e: 4}, '去！手机留车里', 'Yes! Phone stays in the car'),
+    O('grind', {l: -16, i: 5}, '周末要加班，下次吧', 'Working this weekend, next time', {h: 4}),
+    O('fire', {l: 3, e: -6, r: 3}, '去，但带着 oncall 电脑', 'Go, with the on-call laptop')]),
+  E('customer', 'any', '09:50', '💼', {zh: '大客户', en: 'A big customer'},
+    {zh: '客户点名要你今天给方案。', en: 'A big customer wants your plan today, and asked for you by name.'}, [
+    O('fire', {i: 10, e: -10, l: -4}, '放下一切先搞这个', 'Drop everything for it', {h: 2}),
+    O('people', {r: 6, i: 5, e: -4}, '拉上 PM 一起写', 'Write it with the PM'),
+    O('boundary', {i: 2, r: -4}, '回：明天上午给', "Reply: you'll have it tomorrow morning")]),
+];
+const ENDINGS = ['grind', 'slack', 'people', 'boundary', 'fire', 'ghost', 'allround', 'burnout', 'pip', 'island', 'home'];
+const FAIL_OF = {e: 'burnout', i: 'pip', r: 'island', l: 'home'};
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// a week: Monday opens with the calendar card, Friday has one Friday-only card
+function buildWeek(seed) {
+  const r = rng(seed * 2654435761 + 99);
+  const pool = shuffle(EVENTS.filter(e => e.day === 'any' || e.day === 'noMon'), r);
+  const fri = shuffle(EVENTS.filter(e => e.day === 'fri'), r)[0];
+  const cards = [];
+  const take = (d) => { const k = pool.findIndex(e => !(d === 0 && e.day === 'noMon')); return pool.splice(k, 1)[0]; };
+  for (let d = 0; d < DAYS; d++) {
+    const today = d === 0 ? [EVENTS.find(e => e.id === 'cal'), take(d)] : d === 4 ? [fri, take(d)] : [take(d), take(d)];
+    today.sort((a, b) => a.clock.localeCompare(b.clock));
+    for (const ev of today) cards.push({day: d, ev: EVENTS.indexOf(ev), order: shuffle([0, 1, 2], r)});
+  }
+  return cards;
+}
+function newRun(seed) {
+  const m = {}; METERS.forEach(k => m[k] = START);
+  const count = {}, offered = {}; TAGS.forEach(t => { count[t] = 0; offered[t] = 0; });
+  return {seed, cards: buildWeek(seed), k: 0, m, count, offered, st: {m: 0, h: 0, n: 0, g: 0}, done: false, fail: null, failDay: -1, log: []};
+}
+// pick = option index in the event (0..2), or -1 when the timer ran out
+function choose(S, pick) {
+  if (S.done) return null;
+  const c = S.cards[S.k], ev = EVENTS[c.ev];
+  ev.opts.forEach(o => S.offered[o.tag]++);
+  const o = pick < 0 ? TIMEOUT : ev.opts[pick];
+  const fx = o.fx, delta = {};
+  for (const k of METERS) if (fx[k]) { const before = S.m[k]; S.m[k] = Math.max(0, Math.min(100, S.m[k] + fx[k])); delta[k] = S.m[k] - before; }
+  if (pick < 0) S.st.g++; else { S.count[o.tag]++; S.st.n++; for (const k in o.st) S.st[k] += o.st[k]; }
+  S.log.push({ev: ev.id, pick});
+  for (const k of METERS) if (S.m[k] <= 0 && !S.fail) { S.fail = k; S.failDay = c.day; }
+  S.k++;
+  if (S.fail || S.k >= S.cards.length) S.done = true;
+  return {delta, tag: o.tag};
+}
+function endingOf(S) {
+  if (S.fail) return FAIL_OF[S.fail];
+  if (S.st.g >= 3) return 'ghost';
+  if (METERS.every(k => S.m[k] >= 64)) return 'allround';
+  let best = 'boundary', bs = -1;
+  for (const t of TAGS) {
+    const s = S.count[t] / Math.max(1, S.offered[t]) + S.count[t] * 0.04;
+    if (s > bs) { bs = s; best = t; }
+  }
+  return best;
+}
+if (typeof module !== 'undefined') { module.exports = {EVENTS, ENDINGS, TAGS, METERS, START, TURN_SEC, newRun, choose, endingOf, buildWeek}; return; }
+// ===== LOGIC END =====
+
+const $ = id => document.getElementById(id);
+const board = $('board');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAGE = 'https://lavamoonai.com/games/survive-the-week.html';
+const TXT = {
+  en: {
+    title: 'Survive the Week', kicker: 'Game', dek: 'Ten messages, ten seconds each, Monday to Friday. Find out what kind of tech worker you are.',
+    keys: 'Keyboard: press 1, 2 or 3 to reply.',
+    howH: 'How it works',
+    r1: 'Two messages land each workday: your manager, a PM, teammates, the on-call pager, home.',
+    r2: "You have 10 seconds to pick one of three replies. If the timer runs out, you've left it on read.",
+    r3: 'Every reply moves four meters: energy, impact, team and life. If any one hits zero, your week ends early.',
+    r4: 'Your type comes from the replies you lean toward. There are eleven endings, and each week deals different messages.',
+    ctaH: 'One more game, about GPUs', ctaP: 'In Peak Hour you run the GPUs behind a chatbot for a day and try to serve every request at the lowest cost.',
+    ctaA: 'Play Peak Hour', ctaB: 'Free GPU cost calculator',
+    subH: 'Get one issue every Monday', subP: 'LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.', subA: 'Subscribe free on Substack',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], dayLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    meters: {e: 'Energy', i: 'Impact', r: 'Team', l: 'Life'},
+    introH: 'Can you make it to Friday?', introP: 'Messages will keep coming. Pick a reply within 10 seconds, and keep all four meters above zero.',
+    friend: (n) => `A friend got <b>${n}</b>. What are you?`,
+    start: 'Start Monday', daysLeft: (n) => n === 1 ? 'Last day. Almost there.' : `${n} days to go`,
+    onRead: 'Left on read', you: 'My work-week type', kept: 'Made it to Friday',
+    failedOn: (d) => `Week ended on ${d}`,
+    stats: (s) => [`${s.m} meetings`, `${s.h} hrs overtime`, `${s.n} replies`, `${s.g} left on read`],
+    share: 'Share my result', again: 'Play another week', copied: 'Copied. Paste it anywhere.', copyFail: 'Copy this:',
+    shareText: (name, s, url) => `My work-week type in Survive the Week: ${name}. ${s.m} meetings, ${s.h} hours of overtime. What's yours? ${url}`,
+    unlock: (n, t) => `You've found ${n} of ${t} endings.`,
+    after: 'LavaMoon also has a GPU game: <a href="peak-hour.html">Peak Hour →</a>',
+    clock: (hm) => { let [h, m] = hm.split(':').map(Number); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; },
+    paused: 'Paused', resume: 'Resume',
+    end: {
+      grind: ['The Grinder', 'Top output on the team. When did you last fall asleep before sunrise?'],
+      slack: ['The Coaster', 'A little of everything and nothing extra. Your battery is still full.'],
+      people: ['The Glue', "Whoever gets stuck comes to you. So does everyone's calendar invite."],
+      boundary: ['The Boundary Setter', 'You say no at the right moments and still ship on time.'],
+      fire: ['The Firefighter', 'Wherever the alarm rings, there you are. A hero who needs a nap.'],
+      ghost: ['The Ghost', "Too many messages, so you left them on read. It's a strategy."],
+      allround: ['The All-Rounder', 'Energy, impact, team and life all intact. How did you do it?'],
+      burnout: ['Burnt Out by Midweek', 'Your energy hit zero. The week is long, so pace yourself.'],
+      pip: ['The "Quick Chat"', 'Your impact hit zero. Your manager booked a quick chat for Friday at 4.'],
+      island: ['Nobody Tags You', 'Team hit zero. The chat keeps moving, and none of it is for you.'],
+      home: ['The Ultimatum', 'Life hit zero. Someone at home asked if you live at the office now.'],
+    },
+  },
+  zh: {
+    title: '打工人生存周', kicker: '小游戏', dek: '周一到周五，十条消息，每条只有十秒。测测你是哪种打工人。',
+    keys: '键盘：按 1、2、3 回复。',
+    howH: '玩法',
+    r1: '每个工作日来两条消息：经理、PM、同事、oncall 告警、家里。',
+    r2: '每条 10 秒内选一个回复，时间到了就算已读不回。',
+    r3: '每个回复都会改变四个条：精力、绩效、人缘、生活。任何一个归零，这周提前结束。',
+    r4: '结局看你最常选哪种回复，一共 11 种。每周抽到的消息都不一样。',
+    ctaH: '还有一个 GPU 小游戏', ctaP: '在 Peak Hour 里，你负责一个聊天机器人背后的 GPU，撑过一天的流量，钱花得越少越好。',
+    ctaA: '玩 Peak Hour', ctaB: '免费 GPU 成本计算器',
+    subH: '每周一一期', subP: 'LavaMoon 是一份每周一期的英文通讯，讲 AI 系统怎么训练、怎么上线、花多少钱，写给做系统的工程师和管预算的人。', subA: '在 Substack 免费订阅',
+    days: ['周一', '周二', '周三', '周四', '周五'], dayLong: ['周一', '周二', '周三', '周四', '周五'],
+    meters: {e: '精力', i: '绩效', r: '人缘', l: '生活'},
+    introH: '你能撑到周五吗？', introP: '消息会一条接一条地来。10 秒内选一个回复，别让任何一个条归零。',
+    friend: (n) => `你朋友测出来是「<b>${n}</b>」，你呢？`,
+    start: '开始周一', daysLeft: (n) => n === 1 ? '最后一天，坚持住' : `还有 ${n} 天`,
+    onRead: '已读不回', you: '我这周的打工人类型', kept: '撑到了周五',
+    failedOn: (d) => `${d}就提前结束了`,
+    stats: (s) => [`开了 ${s.m} 个会`, `加班 ${s.h} 小时`, `回了 ${s.n} 条`, `已读不回 ${s.g} 条`],
+    share: '分享我的结果', again: '再打一周', copied: '已复制，去粘贴吧', copyFail: '复制这段：',
+    shareText: (name, s, url) => `我在「打工人生存周」测出来是「${name}」：一周开了 ${s.m} 个会，加班 ${s.h} 小时。你是哪种打工人？${url}`,
+    unlock: (n, t) => `你已解锁 ${n} / ${t} 种结局`,
+    after: 'LavaMoon 还有一个 GPU 小游戏：<a href="peak-hour.html">Peak Hour →</a>',
+    clock: (hm) => hm,
+    paused: '已暂停', resume: '继续',
+    end: {
+      grind: ['卷王', '产出全组第一。上一次天亮前睡着是什么时候？'],
+      slack: ['带薪摸鱼大师', '该做的都做了一点，不该做的一点没做。精力满格。'],
+      people: ['团队粘合剂', '谁卡住了都来找你。大家离不开你，你的日历也是。'],
+      boundary: ['边界感大师', '该说不的时候说不，准点下班还不耽误事。'],
+      fire: ['救火队长', '哪里报警哪里就有你。是英雄，也该补觉了。'],
+      ghost: ['已读不回型', '消息太多，你选择当作没看见。也是一种活法。'],
+      allround: ['六边形打工人', '精力、绩效、人缘、生活一个没丢。你是怎么做到的？'],
+      burnout: ['周中就倒下了', '精力归零。一周很长，慢慢来。'],
+      pip: ['被约了“聊聊”', '绩效归零。经理约你周五下午 4 点“随便聊聊”。'],
+      island: ['群里没人@你了', '人缘归零。群消息还在刷，没有一条是给你的。'],
+      home: ['家里下了最后通牒', '生活归零。家里人问你：你是住在公司了吗？'],
+    },
+  },
+};
+const store = {
+  get(k, f) { try { const v = localStorage.getItem('survive.' + k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem('survive.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const qs = new URLSearchParams(location.search);
+let lang = store.get('lang', null) || (qs.get('lang') === 'zh' || /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+const friendEnd = ENDINGS.includes(qs.get('r')) ? qs.get('r') : null;
+let S = null, phase = 'intro', left = TURN_SEC, last = 0, raf = 0, locked = false, paused = false, wait = 0;
+const T = () => TXT[lang];
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+function applyStatic() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+  document.title = lang === 'zh' ? '打工人生存周：测测你是哪种打工人 | LavaMoon' : 'Survive the Week: what kind of tech worker are you? | LavaMoon';
+}
+function meterHtml(m, cls) {
+  return `<div class="meters ${cls || ''}">${['e', 'i', 'r', 'l'].map(k =>
+    `<div class="meter m-${k}${m[k] <= 20 ? ' low' : ''}"><div class="lab"><span>${T().meters[k]}</span><b>${m[k]}</b></div><div class="bar"><i style="width:${m[k]}%"></i></div></div>`).join('')}</div>`;
+}
+function weekHtml(day) {
+  return `<div class="week" aria-hidden="true">${T().days.map((d, i) => `<span class="${i < day ? 'done' : i === day ? 'now' : ''}">${d}</span>`).join('')}</div>`;
+}
+function render() {
+  cancelAnimationFrame(raf);
+  if (phase === 'intro') return renderIntro();
+  if (phase === 'day') return renderDay();
+  if (phase === 'play') return renderCard();
+  if (phase === 'end') return renderEnd();
+}
+function renderIntro() {
+  const legend = ['e', 'i', 'r', 'l'].map((k, n) => `<span style="--c:${['#e0a100', '#3b7ddd', '#22a06b', '#d9468f'][n]}">${T().meters[k]}</span>`).join('');
+  board.innerHTML = `<div class="screen">
+    ${friendEnd ? `<p class="friend">${T().friend(esc(T().end[friendEnd][0]))}</p>` : ''}
+    <h2>${T().introH}</h2><p>${T().introP}</p>
+    <div class="legend">${legend}</div>
+    <button class="go" id="start" type="button">${T().start}</button>
+    ${unlockedCount() ? `<p class="unlock">${T().unlock(unlockedCount(), ENDINGS.length)}</p>` : ''}
+  </div>`;
+  $('start').addEventListener('click', start);
+}
+function start() {
+  S = newRun((Math.random() * 4294967296) >>> 0);
+  phase = 'day';
+  render();
+}
+function renderDay() {
+  const d = S.cards[S.k].day;
+  board.innerHTML = `${weekHtml(d)}${meterHtml(S.m)}<div class="screen"><p class="daybig">${T().dayLong[d]}</p><p class="small">${T().daysLeft(5 - d)}</p></div>`;
+  wait = setTimeout(() => { phase = 'play'; render(); }, reduce ? 500 : 900);
+}
+function renderCard() {
+  const c = S.cards[S.k], ev = EVENTS[c.ev], L = lang;
+  locked = false; left = TURN_SEC;
+  board.innerHTML = `${weekHtml(c.day)}${meterHtml(S.m)}
+    <div class="msg"><div class="from"><span class="av" aria-hidden="true">${ev.ic}</span><span><b>${esc(ev.from[L])}</b>${T().days[c.day]} ${T().clock(ev.clock)}</span></div>
+      <p class="text">${esc(ev.text[L])}</p><div class="timer" id="timer"><i id="tbar"></i></div></div>
+    <div class="fx" id="fx"></div>
+    <div class="opts" id="opts">${c.order.map((oi, n) => `<button type="button" data-o="${oi}"><kbd>${n + 1}</kbd><span>${esc(ev.opts[oi][L])}</span></button>`).join('')}</div>`;
+  $('opts').querySelectorAll('button').forEach(b => b.addEventListener('click', () => pick(+b.dataset.o, b)));
+  last = performance.now();
+  raf = requestAnimationFrame(loop);
+}
+function loop(now) {
+  if (phase !== 'play' || locked) return;
+  if (!paused) left -= (now - last) / 1000;
+  last = now;
+  const bar = $('tbar'); if (!bar) return;
+  bar.style.width = Math.max(0, left / TURN_SEC * 100) + '%';
+  $('timer').classList.toggle('hurry', left < 3);
+  if (left <= 0) return pick(-1, null);
+  raf = requestAnimationFrame(loop);
+}
+function pick(oi, btn) {
+  if (locked || phase !== 'play') return;
+  locked = true; cancelAnimationFrame(raf);
+  const res = choose(S, oi);
+  $('opts').querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.add(b === btn ? 'picked' : 'dim'); });
+  const chips = [];
+  if (oi < 0) chips.push(`<span class="ghost">${T().onRead}</span>`);
+  for (const k of ['e', 'i', 'r', 'l']) if (res.delta[k]) chips.push(`<span class="${res.delta[k] > 0 ? 'up' : 'down'}">${T().meters[k]} ${res.delta[k] > 0 ? '+' : '−'}${Math.abs(res.delta[k])}</span>`);
+  $('fx').innerHTML = chips.join('');
+  const tmp = document.createElement('div'); tmp.innerHTML = meterHtml(S.m);
+  board.querySelector('.meters').replaceWith(tmp.firstElementChild);
+  if (navigator.vibrate && !reduce && oi >= 0) try { navigator.vibrate(8); } catch (e) {}
+  wait = setTimeout(() => {
+    if (S.done) { phase = 'end'; finish(); }
+    else phase = S.cards[S.k].day !== S.cards[S.k - 1].day ? 'day' : 'play';
+    render();
+  }, reduce ? 700 : 1100);
+}
+function unlocked() { return store.get('endings', []).filter(e => ENDINGS.includes(e)); }
+function unlockedCount() { return unlocked().length; }
+function finish() {
+  const end = endingOf(S); S.ending = end;
+  const u = unlocked(); if (!u.includes(end)) { u.push(end); store.set('endings', u); }
+}
+function renderEnd() {
+  const end = S.ending, [name, quip] = T().end[end];
+  const status = S.fail ? T().failedOn(T().dayLong[S.failDay]) : T().kept;
+  const url = PAGE + '?r=' + end + (lang === 'zh' ? '&lang=zh' : '');
+  board.innerHTML = `<div class="result" id="result">
+      <p class="k">${T().you} · ${status}</p>
+      <h2>${esc(name)}</h2><p class="quip">${esc(quip)}</p>
+      ${meterHtml(S.m)}
+      <div class="stats">${T().stats(S.st).map(s => `<span>${s}</span>`).join('')}</div>
+      <div class="mark"><span>${T().title}</span><b>lavamoonai.com</b></div>
+    </div>
+    <div>
+      <button class="go" id="share" type="button">${T().share}</button>
+      <button class="sec" id="again" type="button">${T().again}</button>
+      <p class="note" id="note"></p>
+      <p class="unlock">${T().unlock(unlockedCount(), ENDINGS.length)}</p>
+      <p class="after">${T().after}</p>
+    </div>`;
+  $('again').addEventListener('click', start);
+  $('share').addEventListener('click', () => shareResult(T().shareText(name, S.st, url)));
+}
+async function shareResult(text) {
+  const note = $('note');
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({title: T().title, text}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); note.textContent = T().copied; return; } catch (e) {}
+  note.textContent = T().copyFail + ' ' + text;
+}
+$('lang').addEventListener('click', () => {
+  lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyStatic();
+  if (phase === 'play') { // swap the words in place so the timer keeps running
+    const c = S.cards[S.k], ev = EVENTS[c.ev];
+    board.querySelector('.from b').textContent = ev.from[lang];
+    board.querySelector('.from span:last-child').lastChild.textContent = `${T().days[c.day]} ${T().clock(ev.clock)}`;
+    board.querySelector('.text').textContent = ev.text[lang];
+    board.querySelectorAll('.opts button').forEach(b => b.querySelector('span').textContent = ev.opts[+b.dataset.o][lang]);
+    const tmp = document.createElement('div'); tmp.innerHTML = weekHtml(c.day) + meterHtml(S.m);
+    board.querySelector('.week').replaceWith(tmp.children[0]); board.querySelector('.meters').replaceWith(tmp.children[0]);
+  } else if (phase !== 'day') render();
+});
+document.addEventListener('keydown', (e) => {
+  if (phase !== 'play' || locked || e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = ['1', '2', '3'].indexOf(e.key);
+  if (n < 0) return;
+  const b = $('opts').querySelectorAll('button')[n];
+  if (b) { e.preventDefault(); pick(+b.dataset.o, b); }
+});
+document.addEventListener('visibilitychange', () => { paused = document.hidden; last = performance.now(); });
+applyStatic();
+render();
+})();
+</script>
+</body>
+</html>

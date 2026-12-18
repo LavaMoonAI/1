@@ -13,3 +13,5 @@ Copy the newest file in `issues/` to `issues/NN-short-slug.html` (two-digit issu
 ## Games
 
 `games/peak-hour.html` is Peak Hour, a single-file canvas game (plain JS, no libraries, English and Chinese) that sends players to the free calculator. Game rules sit between the `LOGIC START` and `LOGIC END` comments so a Node script can replay them to check difficulty. Its share preview is `assets/games/peak-hour-cover.png`.
+
+`games/survive-the-week.html` is Survive the Week (打工人生存周), a single-file DOM game (plain JS, no libraries, English and Chinese): ten workplace messages with a 10-second timer, four meters and eleven endings, with a result card made for screenshots. Rules sit between `LOGIC START` and `LOGIC END` for balance checks in Node. Its share preview is `assets/games/survive-the-week-cover.png`.
