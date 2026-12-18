@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design doc template (free, with a cost section) | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon free design doc template: a Markdown software design document with nine sections, including a monthly cost table, shown in a code box with a Copy as Markdown button and notes on filling in each section.">
+<meta name="description" content="A free software design doc template in Markdown: context, goals, non-goals, proposal, detailed design, monthly cost, alternatives, rollout and risks. Copy it in one click.">
+<link rel="canonical" href="https://lavamoonai.com/templates/design-doc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Design doc template, with a cost section">
+<meta property="og:description" content="A free software design doc template in Markdown: context, goals, non-goals, proposal, detailed design, monthly cost, alternatives, rollout and risks. Copy it in one click.">
+<meta property="og:url" content="https://lavamoonai.com/templates/design-doc.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.tpl{position:relative;margin:24px 0}
+.tpl pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 18px;overflow-x:auto;font:14px/1.6 var(--mono);white-space:pre-wrap;color:var(--text);margin:0}
+.copy{font:600 15px var(--sans);border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+.copy:hover{background:var(--accent)}
+.copyrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--sans);font-size:15px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../ai/index.html">AI</a>
+      <a href="../games/index.html">Games</a>
+      <a href="../career/index.html">Career</a>
+      <a href="../templates/index.html" aria-current="page">Templates</a>
+    </nav>
+    <a class="btn sub" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+  </div>
+</header>
+
+<main>
+<article>
+  <div class="narrow">
+    <header class="post-head">
+      <p class="kicker"><a href="index.html">Templates</a> · Free</p>
+      <h1>Design doc template</h1>
+      <p class="dek">Nine sections that cover what reviewers ask about, including the one most templates leave out: what the system will cost to run each month.</p>
+    </header>
+    <div class="post">
+      <p>Copy it as Markdown and paste it into Google Docs, Notion, Confluence or a README. Delete any section that doesn’t apply; keep the cost section even when the answer is small.</p>
+    </div>
+    <div class="copyrow"><button type="button" class="copy" id="copy">Copy as Markdown</button><span id="copied" aria-live="polite"></span></div>
+    <div class="tpl"><pre id="tpl"># [Project name]: design doc
+
+Author(s): …   Reviewers: …   Status: Draft / In review / Approved   Last updated: YYYY-MM-DD
+
+## 1. Context
+What exists today, and why it is not good enough. Two or three paragraphs, with a link to the data.
+
+## 2. Goals
+- The outcome this design must achieve, with a number where you can (latency, cost, error rate, dates).
+
+## 3. Non-goals
+- What this design deliberately does not try to solve, so reviewers don&#x27;t ask.
+
+## 4. Proposal
+The design in one paragraph and one diagram. A reviewer who reads only this section should understand the plan.
+
+## 5. Detailed design
+- Components and how requests flow through them
+- APIs and data model changes
+- Capacity: expected traffic (peak and average) and how the system scales with it
+- Failure modes: what happens when each dependency is slow or down
+
+## 6. Cost
+| Item | Unit cost | Quantity | Monthly cost |
+|---|---|---|---|
+| Compute (e.g. GPU or CPU hours) | | | |
+| Storage | | | |
+| Network / third-party APIs | | | |
+| **Total** | | | |
+
+What drives the cost up, and the cheapest change that would bring it down.
+
+## 7. Alternatives considered
+| Option | Pros | Cons | Why not |
+|---|---|---|---|
+| A | | | |
+| B | | | |
+
+## 8. Rollout
+- Flags, phases and the percentage of traffic at each phase
+- Metrics and alerts that tell you a phase is healthy
+- How to roll back, and how long it takes
+
+## 9. Risks and open questions
+- Risk: … Mitigation: …
+- Open question: … Owner: … Decide by: …
+</pre></div>
+    <div class="post">
+      <h2>How to fill in each section</h2>
+      <ul>
+        <li><strong>Context and goals:</strong> write these first and send them to one reviewer before you design anything. Most rejected designs solved the wrong problem.</li>
+        <li><strong>Non-goals:</strong> the cheapest way to shorten a review meeting.</li>
+        <li><strong>Proposal:</strong> one paragraph and one diagram. If it needs more, the design isn’t settled yet.</li>
+        <li><strong>Cost:</strong> unit cost times quantity, per month. For GPU workloads, the <a href="../tools/cost-per-token-calculator.html">free GPU inference cost calculator</a> gives you the cost per 1M tokens to put in the table.</li>
+        <li><strong>Alternatives:</strong> at least two real ones, including “do nothing”.</li>
+        <li><strong>Rollout:</strong> reviewers approve designs they know how to undo.</li>
+      </ul>
+    </div>
+    <aside class="tool-box">
+      <h2>Designing an AI or LLM system?</h2>
+      <p>The <a href="../tools/inference-cost-calculator.html">GPU Inference Cost &amp; Utilization Calculator</a> ($29, Excel) fills in the cost section for model serving: GPUs, utilization and cost per 1M tokens, with every assumption labeled.</p>
+    </aside>
+    <nav class="pager" aria-label="More templates">
+      <a href="index.html">← All templates</a>
+      <a href="../ai/index.html">AI systems →</a>
+    </nav>
+  </div>
+</article>
+<script>
+{
+  const btn=document.getElementById("copy"), out=document.getElementById("copied");
+  btn.addEventListener("click",async()=>{
+    const text=document.getElementById("tpl").textContent;
+    try{await navigator.clipboard.writeText(text);out.textContent="Copied. Paste it into your editor.";}
+    catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById("tpl"));const s=getSelection();s.removeAllRanges();s.addRange(r);out.textContent="Selected. Press Ctrl+C or Cmd+C to copy.";}
+  });
+}
+</script>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../ai/index.html">AI</a> · <a href="../games/index.html">Games</a> · <a href="../career/index.html">Career</a> · <a href="../templates/index.html">Templates</a> · <a href="../feed.xml">RSS</a></span>
+  </div>
+</footer>
+</body>
+</html>

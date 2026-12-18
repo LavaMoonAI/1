@@ -37,3 +37,5 @@ figcaption{font-family:var(--sans);font-size:14px;color:var(--muted);margin:8px 
   .buy{position:static}
   .cards{grid-template-columns:1fr}
 }
+/* /games index */
+.cards.games img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-bottom:6px}

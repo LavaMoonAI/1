@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LavaMoon</title>
-<meta name="claude:search" content="Home page of LavaMoon, a weekly newsletter on how AI systems are trained, served, and paid for. Shows the issue archive and a Substack subscribe button. Minimal white site that follows the system dark mode, with a moon logo.">
-<meta name="description" content="LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.">
+<meta name="claude:search" content="LavaMoon home page, a hub with four sections: AI systems (weekly newsletter, GPU cost tools, guides), Games (short browser games), Career (an offer comparison calculator) and Templates (engineering document templates such as a design doc). Minimal white site that follows system dark mode, with a moon logo.">
+<meta name="description" content="LavaMoon: a weekly newsletter on what AI systems cost, free tools and browser games, career calculators, and engineering document templates.">
 <link rel="canonical" href="https://lavamoonai.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LavaMoon">
 <meta property="og:title" content="LavaMoon">
-<meta property="og:description" content="LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.">
+<meta property="og:description" content="LavaMoon: a weekly newsletter on what AI systems cost, free tools and browser games, career calculators, and engineering document templates.">
 <meta property="og:url" content="https://lavamoonai.com/">
 <meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,13 +24,13 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="LavaMoon home"><picture><source srcset="assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
-    <nav class="nav">
-      <a href="#issues">Issues</a>
-      <a href="tools/index.html">Tools</a>
-      <a class="hide-sm" href="#guides">Guides</a>
-      <a class="hide-sm" href="feed.xml">RSS</a>
-      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="ai/index.html">AI</a>
+      <a href="games/index.html">Games</a>
+      <a href="career/index.html">Career</a>
+      <a href="templates/index.html">Templates</a>
     </nav>
+    <a class="btn sub" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
   </div>
 </header>
 
@@ -38,85 +38,68 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>The engineering and economics of AI systems</h1>
-        <p>LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them. Every issue ends in the number that matters: what it does to your bill.</p>
-        <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe free on Substack</a>
+        <h1>Tools, games and writing for people who build software</h1>
+        <p>LavaMoon is an independent site: a weekly newsletter on what AI systems cost, free tools and browser games, calculators for the money side of a tech career, and templates for engineering documents.</p>
+        <a class="btn" href="https://lavamoon.substack.com/subscribe">Get the weekly newsletter</a>
       </div>
       <picture><source srcset="assets/lavamoon-mark.svg" media="(prefers-color-scheme: dark)"><img src="assets/lavamoon-mark-ink.svg" class="mark" alt="" width="220" height="220"></picture>
     </div>
   </section>
 
   <div class="wrap">
-    <h2 class="section-title" id="issues">Issues</h2>
-    <!-- ISSUES: newest first. Copy one <li> for each new issue. -->
-    <ul class="issues">
-      <li>
-        <a href="issues/01-where-your-inference-dollars-go.html">
-          <span class="num">#1</span>
-          <div>
-            <h2>Where your inference dollars actually go</h2>
-            <p>Same model, same GPUs, a 9x difference in cost per token. Four numbers explain the gap.</p>
-          </div>
-          <time datetime="2026-12-17">Dec 17, 2026</time>
-        </a>
+    <!-- SECTIONS: one card per section. Keep each list to the three newest or best items. -->
+    <ul class="sections">
+      <li class="sec-card" id="ai">
+        <p class="eyebrow">AI systems</p>
+        <h2><a href="ai/index.html">How AI systems are trained, served, and paid for</a></h2>
+        <p>A weekly newsletter, cost calculators and price guides for the engineers who build AI systems and the people who budget for them.</p>
+        <ul>
+          <li><a href="issues/01-where-your-inference-dollars-go.html">Where your inference dollars actually go</a><small>Newsletter #1</small></li>
+          <li><a href="tools/cost-per-token-calculator.html">Free GPU inference cost calculator</a><small>Runs in your browser</small></li>
+          <li><a href="guides/gpu-cloud-prices.html">H100, H200 and B200 cloud prices</a><small>Guide, updated Dec 17</small></li>
+        </ul>
+        <a class="more" href="ai/index.html">Newsletter, tools and guides →</a>
+      </li>
+      <li class="sec-card" id="games">
+        <p class="eyebrow">Games</p>
+        <h2><a href="games/index.html">Two-minute browser games about work and tech</a></h2>
+        <p>Free, no sign-up, and they work on your phone.</p>
+        <ul>
+          <!-- HOME GAMES: newest first, at most three -->
+          <li><a href="games/offer-odds.html">Offer Odds</a><small>A big tech interview loop in two minutes</small></li>
+          <li><a href="games/survive-the-week.html">Survive the Week</a><small>What kind of tech worker are you? One minute</small></li>
+          <li><a href="games/peak-hour.html">Peak Hour</a><small>Run the GPUs behind a chatbot through one day of traffic</small></li>
+        </ul>
+        <a class="more" href="games/index.html">All games →</a>
+      </li>
+      <li class="sec-card" id="career">
+        <p class="eyebrow">Career</p>
+        <h2><a href="career/index.html">Tools for the money side of a tech career</a></h2>
+        <p>Free calculators that run in your browser. Nothing you type leaves your device.</p>
+        <ul>
+          <li><a href="career/offer-calculator.html">Offer comparison calculator</a><small>Four years of pay with stock vesting, side by side</small></li>
+          <li><a href="tools/system-design-playbook.html">LLM &amp; ML System Design Interview Playbook</a><small>Ten worked problems with the GPU math, $29</small></li>
+        </ul>
+        <a class="more" href="career/index.html">All career tools →</a>
+      </li>
+      <li class="sec-card" id="templates">
+        <p class="eyebrow">Templates</p>
+        <h2><a href="templates/index.html">Engineering document templates</a></h2>
+        <p>Fill-in-the-blanks docs for the writing engineers do every week. Copy one as Markdown and paste it into your editor.</p>
+        <ul>
+          <!-- HOME TEMPLATES: newest first, at most three -->
+          <li><a href="templates/design-doc.html">Design doc template</a><small>With a cost section most templates leave out</small></li>
+        </ul>
+        <a class="more" href="templates/index.html">All templates →</a>
       </li>
     </ul>
-
-
-    <h2 class="section-title" id="tools">Tools</h2>
-    <ul class="cards" style="margin-top:12px">
-      <li><span class="tag">In your browser · Free</span><h2><a href="tools/cost-per-token-calculator.html">Free GPU inference cost calculator</a></h2><p>Try it here: cost per 1M output tokens and your real fleet utilization.</p></li>
-      <li><span class="tag">Excel · $29</span><h2><a href="tools/inference-cost-calculator.html">GPU Inference Cost &amp; Utilization Calculator</a></h2><p>Your real cost per 1M output tokens, and which lever to pull first.</p></li>
-      <li><span class="tag">Excel · $39</span><h2><a href="tools/training-cost-planner.html">LLM Training &amp; Fine-Tuning Cost Planner</a></h2><p>Pretraining, SFT, LoRA and QLoRA: GPU-hours, days, memory fit and dollars.</p></li>
-      <li><span class="tag">PDF ebook · $29</span><h2><a href="tools/system-design-playbook.html">The LLM &amp; ML System Design Interview Playbook</a></h2><p>Ten worked interview problems with real GPU math and a scoring rubric.</p></li>
-      <li><span class="tag">Browser game · Free</span><h2><a href="games/peak-hour.html">Peak Hour</a></h2><p>Run a GPU fleet through a day of chatbot traffic. Two minutes, works on your phone.</p></li>
-    </ul>
-
-    <h2 class="section-title" id="guides">Guides</h2>
-    <ul class="issues">
-      <li>
-        <a href="guides/gpu-cloud-prices.html">
-          <span class="num">→</span>
-          <div>
-            <h2>H100, H200 and B200 cloud prices (December 2026)</h2>
-            <p>On-demand price per GPU-hour across ten clouds, every number sourced.</p>
-          </div>
-          <time datetime="2026-12-17">Updated Dec 17</time>
-        </a>
-      </li>
-      <li>
-        <a href="guides/self-host-vs-api.html">
-          <span class="num">→</span>
-          <div>
-            <h2>Self-host vs API: where the break-even is</h2>
-            <p>The utilization and monthly token volume where your own GPUs beat a per-token API.</p>
-          </div>
-          <time datetime="2026-12-17">Updated Dec 17</time>
-        </a>
-      </li>
-    </ul>
-
-    <div class="about">
-      <div>
-        <h3>What it covers</h3>
-        <p>GPU cost, serving, utilization, training at scale, and new research, explained with real numbers you can check.</p>
-      </div>
-      <div>
-        <h3>Who it’s for</h3>
-        <p>Engineers who build AI systems, and the managers and founders who budget for them.</p>
-      </div>
-      <div>
-        <h3>How often</h3>
-        <p>One issue every Monday, by email on Substack and archived here.</p>
-      </div>
-    </div>
   </div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 LavaMoon</span>
-    <span><a href="tools/index.html">Tools</a> · <a href="feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+    <span><a href="ai/index.html">AI</a> · <a href="games/index.html">Games</a> · <a href="career/index.html">Career</a> · <a href="templates/index.html">Templates</a> · <a href="feed.xml">RSS</a></span>
   </div>
 </footer>
 </body>

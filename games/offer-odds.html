@@ -124,12 +124,13 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
-    <nav class="nav">
-      <a href="../index.html#issues">Issues</a>
-      <a href="../tools/index.html">Tools</a>
-      <a class="hide-sm" href="../index.html#guides">Guides</a>
-      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../ai/index.html">AI</a>
+      <a href="../games/index.html" aria-current="page">Games</a>
+      <a href="../career/index.html">Career</a>
+      <a href="../templates/index.html">Templates</a>
     </nav>
+    <a class="btn sub" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
   </div>
 </header>
 
@@ -199,7 +200,7 @@ screen: [
   [2, "Something competitive for this level in the market.", "符合市场上这个级别的水平就行。"],
   [1, "Whatever you think is fair is fine with me.", "你们觉得合适就行。"],
   [0, "I won't go any further until you tell me the top of the band. I've been burned before and don't want to waste anyone's time.", "你不先告诉我薪资上限，我就不往下聊了。以前被坑过，不想浪费双方时间。"]],
-  "Ask for their range before you name a number. In Washington, California and New York, job posts must list a pay range anyway.", "先问对方的范围，再报数。华州、加州、纽约的招聘启事本来就必须写薪资范围。"],
+  "Ask for their range before you name a number. In a growing number of US states, job posts must list a pay range anyway.", "先问对方的范围，再报数。美国越来越多的州要求招聘启事写出薪资范围。"],
  ["Tell me about yourself.", "先介绍一下你自己吧。", [
   [3, "A one-minute story: my current role, one result with a number, and why this role is my next step.", "一分钟讲完：现在做什么，一个带数字的成果，为什么这个岗位是下一步。"],
   [2, "Walk through my resume job by job from my first internship, so they see the whole path and nothing gets missed.", "从第一份实习开始按简历一份份讲，让对方看到完整经历，什么都不漏。"],
@@ -306,7 +307,7 @@ people: [
   [1, "Change the subject.", "转移话题。"],
   [0, "Promise it this cycle to keep them happy and on the team, and work out the details with HR later.", "为了让他开心留下，先承诺这一轮就升，细节之后再跟 HR 商量。"]],
   "A clear gap plus a plan keeps good people. Promises you can't keep lose them.", "讲清差距加计划能留住好人；做不到的承诺会把人送走。"],
- ["You're promoted to manage the team you were tech lead on. A former peer resents it.", "你从 TL 升成了这个团队的经理，以前的同事心里不服。", [
+ ["You take over a team as its new manager. Someone on it who wanted the job resents it.", "你新接手一个团队当经理，组里一个也想要这个位置的人心里不服。", [
   [3, "Meet 1:1, name the change directly, ask about their career goals, and give them real ownership.", "一对一，直接说开这个变化，问他的职业目标，并给他真正负责的东西。"],
   [2, "Give them a few months of space and hope it settles. Pushing too early could make the resentment worse.", "先给他几个月的空间，希望慢慢好。太早去碰可能更糟。"],
   [1, "Leave them out of planning for a while.", "先不让他参与规划。"],
@@ -544,7 +545,7 @@ const TXT = {
     ],
     level: {
       ic: {up: 'Offer: <b>Staff Engineer</b>, one level above the one you applied for', at: 'Offer: <b>Senior Engineer</b>', down: 'Offer: <b>one level down</b>, mid-level engineer', none: 'No offer this time'},
-      em: {up: 'Offer: <b>Senior Engineering Manager</b>, one level above the one you applied for', at: 'Offer: <b>Engineering Manager</b>', down: 'Offer: <b>tech lead</b>, not a manager role yet', none: 'No offer this time'},
+      em: {up: 'Offer: <b>Senior Engineering Manager</b>, one level above the one you applied for', at: 'Offer: <b>Engineering Manager</b>', down: 'Offer: <b>Senior Engineer</b>, an individual contributor role instead of manager', none: 'No offer this time'},
     },
     bump: (b) => b ? ` · Negotiation added <b>+${b}%</b>` : ' · You took the first number',
     pulled: 'The offer was pulled after the negotiation call.',
@@ -597,7 +598,7 @@ const TXT = {
     ],
     level: {
       ic: {up: 'Offer：<b>Staff 工程师</b>，比申请的高一级', at: 'Offer：<b>高级工程师</b>', down: 'Offer：<b>降一级</b>，中级工程师', none: '这次没有 offer'},
-      em: {up: 'Offer：<b>高级工程经理</b>，比申请的高一级', at: 'Offer：<b>工程经理</b>', down: 'Offer：<b>技术负责人</b>，暂时不是经理岗', none: '这次没有 offer'},
+      em: {up: 'Offer：<b>高级工程经理</b>，比申请的高一级', at: 'Offer：<b>工程经理</b>', down: 'Offer：<b>高级工程师</b>，给的是工程师岗，不是经理岗', none: '这次没有 offer'},
     },
     bump: (b) => b ? ` · 谈薪多拿 <b>+${b}%</b>` : ' · 第一个数字就接了',
     pulled: '谈薪那通电话之后，offer 被收回了。',

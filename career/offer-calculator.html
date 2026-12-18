@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offer comparison calculator: four years of pay, side by side | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon free in-browser offer comparison calculator: two or three offer columns (base, bonus percent, sign-on years 1 and 2, stock grant, vesting schedule, yearly refresher), yearly raise and stock growth assumptions, and a result table with four years of total pay, bars and a one-line verdict.">
+<meta name="description" content="Free offer comparison calculator. Compare two or three job offers year by year for four years: base, bonus, sign-on, stock vesting schedules and refreshers.">
+<link rel="canonical" href="https://lavamoonai.com/career/offer-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Offer comparison calculator">
+<meta property="og:description" content="Free offer comparison calculator. Compare two or three job offers year by year for four years: base, bonus, sign-on, stock vesting schedules and refreshers.">
+<meta property="og:url" content="https://lavamoonai.com/career/offer-calculator.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.calc{font-family:var(--sans)}
+.offers{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:16px;margin:24px 0 8px}
+.offer{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+.offer h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.offer h2 input{font:inherit;font-weight:700;border:0;background:transparent;color:var(--ink);padding:0;width:100%}
+.offer label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.offer input,.offer select,.globals input{width:100%;font:16px var(--sans);padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.offer input:focus,.offer select:focus,.globals input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.rm{border:0;background:none;color:var(--muted);font:600 14px var(--sans);cursor:pointer;min-height:36px}
+.rm:hover{color:var(--accent)}
+.globals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:560px}
+.globals label{display:block;font-size:14px;color:var(--muted);margin:0 0 4px}
+.addbtn{font:600 15px var(--sans);border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+.addbtn:hover{border-color:var(--accent);color:var(--accent)}
+.verdict{font-size:20px;line-height:1.45;margin:32px 0 8px;font-weight:600}
+.verdict span{color:var(--accent)}
+.res td.win{color:var(--accent);font-weight:700}
+.bars{display:grid;gap:6px;margin:16px 0 0}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--ink)}
+.bar.win i{background:var(--accent)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:820px){.offers{grid-template-columns:1fr}.globals{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../ai/index.html">AI</a>
+      <a href="../games/index.html">Games</a>
+      <a href="../career/index.html" aria-current="page">Career</a>
+      <a href="../templates/index.html">Templates</a>
+    </nav>
+    <a class="btn sub" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+  </div>
+</header>
+
+<main>
+<div class="wrap calc">
+  <header class="post-head" style="padding-bottom:0">
+    <p class="kicker"><a href="index.html">Career</a> · Free tool</p>
+    <h1>Offer comparison calculator</h1>
+    <p class="dek">Two offers can look close on paper and be far apart once the stock vests. Enter each offer and see what it pays, year by year, for four years.</p>
+  </header>
+
+  <form id="f" autocomplete="off" onsubmit="return false">
+    <div class="offers" id="offers"></div>
+    <p><button type="button" class="addbtn" id="add">Add a third offer</button></p>
+    <h2 class="section-title">Assumptions for all offers</h2>
+    <div class="globals">
+      <div><label for="raise">Yearly raise on base (%)</label><input id="raise" inputmode="decimal" value="3"></div>
+      <div><label for="growth">Stock price change per year (%)</label><input id="growth" inputmode="decimal" value="0"></div>
+    </div>
+  </form>
+
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <div class="bars" id="bars"></div>
+  <div class="table-wrap res"><table id="tbl"></table></div>
+
+  <div class="narrow" style="padding:0;margin:0">
+  <div class="post" style="font-size:17px">
+    <h2>How it counts</h2>
+    <ul>
+      <li><strong>Base</strong> grows by the yearly raise you set. <strong>Bonus</strong> is the target percent of that year’s base, paid in full.</li>
+      <li><strong>Stock</strong> is the total grant at today’s price, vested on the schedule you pick, with the price moving by the percent you set each year.</li>
+      <li><strong>Refreshers</strong> are the yearly stock you expect from your second year, each vesting over four years in equal parts.</li>
+      <li>Everything is before tax. Amounts accept shorthand: 250k, $1.2m or 250,000.</li>
+      <li>Nothing you type leaves your browser; your last numbers are saved on this device only.</li>
+    </ul>
+  </div>
+  <aside class="tool-box">
+    <h2>Interviewing for an AI or ML role?</h2>
+    <p>The system design round is where the level, and the offer, gets decided. <a href="../tools/system-design-playbook.html">The LLM &amp; ML System Design Interview Playbook</a> ($29 PDF) works through ten problems with the GPU math written out and a scoring rubric.</p>
+  </aside>
+  </div>
+</div>
+<script>
+(function(){
+  var SCHED = {
+    even4:{label:"25% a year for 4 years",v:[.25,.25,.25,.25]},
+    back:{label:"5 / 15 / 40 / 40 (back-loaded)",v:[.05,.15,.40,.40]},
+    front:{label:"40 / 30 / 20 / 10 (front-loaded)",v:[.40,.30,.20,.10]},
+    even3:{label:"33% a year for 3 years",v:[1/3,1/3,1/3,0]},
+    none:{label:"No stock",v:[0,0,0,0]}
+  };
+  var FIELDS = [
+    ["base","Base salary per year ($)"],
+    ["bonus","Target bonus (% of base)"],
+    ["sign1","Sign-on bonus, year 1 ($)"],
+    ["sign2","Sign-on bonus, year 2 ($)"],
+    ["stock","Stock grant, total value ($)"],
+    ["sched","Vesting schedule"],
+    ["refresh","Expected yearly refresher ($)"]
+  ];
+  var DEFAULTS = [
+    {name:"Offer A",base:"200k",bonus:"15",sign1:"50k",sign2:"0",stock:"400k",sched:"even4",refresh:"60k"},
+    {name:"Offer B",base:"185k",bonus:"10",sign1:"75k",sign2:"50k",stock:"500k",sched:"back",refresh:"80k"},
+    {name:"Offer C",base:"210k",bonus:"10",sign1:"0",sign2:"0",stock:"300k",sched:"even4",refresh:"40k"}
+  ];
+  var KEY="lavamoon-offer-calc-v1";
+  var state;
+  try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!state||!state.offers||!state.offers.length){state={offers:DEFAULTS.slice(0,2),raise:"3",growth:"0"}}
+  var box=document.getElementById("offers"), add=document.getElementById("add");
+  document.getElementById("raise").value=state.raise; document.getElementById("growth").value=state.growth;
+
+  function num(s){
+    if(s==null)return 0; s=String(s).trim().toLowerCase().replace(/[$,\s]/g,"");
+    var m=1; if(/k$/.test(s)){m=1e3;s=s.slice(0,-1)} else if(/m$/.test(s)){m=1e6;s=s.slice(0,-1)}
+    var n=parseFloat(s); return isFinite(n)?n*m:0;
+  }
+  function money(n){return "$"+Math.round(n).toLocaleString("en-US")}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  function render(){
+    box.style.setProperty("--n",state.offers.length);
+    box.innerHTML=state.offers.map(function(o,i){
+      var h='<fieldset class="offer" data-i="'+i+'" style="border:1px solid var(--line);margin:0"><h2><input aria-label="Offer name" data-k="name" value="'+esc(o.name)+'">'+
+        (state.offers.length>2?'<button type="button" class="rm" data-rm="'+i+'">Remove</button>':'')+'</h2>';
+      FIELDS.forEach(function(f){
+        var id="o"+i+f[0];
+        if(f[0]==="sched"){
+          h+='<label for="'+id+'">'+f[1]+'</label><select id="'+id+'" data-k="sched">'+Object.keys(SCHED).map(function(k){return '<option value="'+k+'"'+(o.sched===k?' selected':'')+'>'+SCHED[k].label+'</option>'}).join("")+'</select>';
+        } else {
+          h+='<label for="'+id+'">'+f[1]+'</label><input id="'+id+'" data-k="'+f[0]+'" inputmode="decimal" value="'+esc(o[f[0]])+'">';
+        }
+      });
+      return h+'</fieldset>';
+    }).join("");
+    add.hidden=state.offers.length>=3;
+    calc();
+  }
+
+  function yearly(o,raise,growth){
+    var out=[]; var sched=(SCHED[o.sched]||SCHED.even4).v;
+    for(var y=0;y<4;y++){
+      var base=num(o.base)*Math.pow(1+raise,y);
+      var bonus=base*num(o.bonus)/100;
+      var sign=y===0?num(o.sign1):(y===1?num(o.sign2):0);
+      var px=Math.pow(1+growth,y+1);
+      var stock=num(o.stock)*sched[y]*px;
+      // refreshers granted at the end of years 1..3, each vesting 25% a year
+      var ref=num(o.refresh)*0.25*y*px;
+      out.push({base:base,bonus:bonus,sign:sign,stock:stock+ref,total:base+bonus+sign+stock+ref});
+    }
+    return out;
+  }
+
+  function calc(){
+    var raise=num(document.getElementById("raise").value)/100, growth=num(document.getElementById("growth").value)/100;
+    var rows=state.offers.map(function(o){return yearly(o,raise,growth)});
+    var tot=rows.map(function(r){return r.reduce(function(a,b){return a+b.total},0)});
+    var names=state.offers.map(function(o,i){return o.name||("Offer "+"ABC"[i])});
+    var head='<thead><tr><th></th>'+names.map(function(n){return '<th class="n">'+esc(n)+'</th>'}).join("")+'</tr></thead>';
+    var body="";
+    for(var y=0;y<4;y++){
+      var vals=rows.map(function(r){return r[y].total}); var best=Math.max.apply(null,vals);
+      body+='<tr><td>Year '+(y+1)+'<br><small style="color:var(--muted)">base, bonus, sign-on, stock</small></td>'+rows.map(function(r){var c=r[y];
+        return '<td class="n'+(c.total===best&&vals.length>1?' win':'')+'">'+money(c.total)+'<br><small style="color:var(--muted);font-weight:400">'+[c.base,c.bonus,c.sign,c.stock].map(function(v){return Math.round(v/1000)+"k"}).join(" · ")+'</small></td>'}).join("")+'</tr>';
+    }
+    var bestT=Math.max.apply(null,tot);
+    body+='<tr><td><strong>4-year total</strong></td>'+tot.map(function(t){return '<td class="n'+(t===bestT?' win':'')+'"><strong>'+money(t)+'</strong></td>'}).join("")+'</tr>';
+    body+='<tr><td>Average per year</td>'+tot.map(function(t){return '<td class="n">'+money(t/4)+'</td>'}).join("")+'</tr>';
+    document.getElementById("tbl").innerHTML=head+"<tbody>"+body+"</tbody>";
+    // verdict
+    var order=tot.map(function(t,i){return i}).sort(function(a,b){return tot[b]-tot[a]});
+    var w=order[0], s=order[1], diff=tot[w]-tot[s];
+    var y1=rows.map(function(r){return r[0].total}); var y1w=y1.indexOf(Math.max.apply(null,y1));
+    var v;
+    if(diff<1){v="These offers pay the same over four years."}
+    else{v='<span>'+esc(names[w])+'</span> pays '+money(diff)+' more over four years than '+esc(names[s])+'.';
+      if(y1w!==w)v+=' '+esc(names[y1w])+' pays more in year 1.';}
+    document.getElementById("verdict").innerHTML=v;
+    document.getElementById("bars").innerHTML=tot.map(function(t,i){return '<div class="bar'+(i===w&&diff>=1?' win':'')+'"><span>'+esc(names[i])+'</span><i style="width:'+Math.max(2,bestT>0?t/bestT*100:0)+'%"></i><b>'+money(t)+'</b></div>'}).join("");
+    state.raise=document.getElementById("raise").value; state.growth=document.getElementById("growth").value;
+    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  }
+
+  box.addEventListener("input",function(e){
+    var fs=e.target.closest("[data-i]"); if(!fs)return;
+    state.offers[+fs.dataset.i][e.target.dataset.k]=e.target.value; calc();
+  });
+  box.addEventListener("change",function(e){
+    var fs=e.target.closest("[data-i]"); if(!fs)return;
+    state.offers[+fs.dataset.i][e.target.dataset.k]=e.target.value; calc();
+  });
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("[data-rm]"); if(!b)return;
+    state.offers.splice(+b.dataset.rm,1); render();
+  });
+  add.addEventListener("click",function(){
+    var d=JSON.parse(JSON.stringify(DEFAULTS[state.offers.length]||DEFAULTS[2])); state.offers.push(d); render();
+  });
+  document.getElementById("raise").addEventListener("input",calc);
+  document.getElementById("growth").addEventListener("input",calc);
+  render();
+})();
+</script>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../ai/index.html">AI</a> · <a href="../games/index.html">Games</a> · <a href="../career/index.html">Career</a> · <a href="../templates/index.html">Templates</a> · <a href="../feed.xml">RSS</a></span>
+  </div>
+</footer>
+</body>
+</html>
