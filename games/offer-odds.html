@@ -12,9 +12,14 @@
 <meta property="og:title" content="Offer Odds: would you get the offer?">
 <meta property="og:description" content="A big-tech interview loop in two minutes: eight timed questions, five interviewers, and your odds of getting the offer. Free, works on your phone.">
 <meta property="og:url" content="https://lavamoonai.com/games/offer-odds.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://lavamoonai.com/assets/games/offer-odds-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Offer Odds, a LavaMoon game that simulates a big-tech interview loop and gives your odds of an offer">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Offer Odds: would you get the offer?">
 <meta name="twitter:description" content="Eight timed interview questions, five interviewers, and your odds of getting the offer.">
+<meta name="twitter:image" content="https://lavamoonai.com/assets/games/offer-odds-cover.png">
 <meta name="theme-color" content="#0b0f1c">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -775,7 +780,10 @@ function renderResult() {
 async function shareResult(text) {
   const note = $('note');
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({title: 'Offer Odds', text}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    // pass the link as url so Messages and other apps build a rich preview from the page's og tags
+    const link = (text.match(/https:\/\/\S+/) || [])[0];
+    const data = link ? {title: 'Offer Odds', text: text.replace(link, '').trim(), url: link} : {title: 'Offer Odds', text};
+    try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(text); note.textContent = T.copied; return; } catch (e) {}
   note.innerHTML = `${esc(T.copyFail)}<br><span style="user-select:all">${esc(text)}</span>`;

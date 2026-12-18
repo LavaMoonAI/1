@@ -15,6 +15,7 @@
 <meta property="og:image" content="https://lavamoonai.com/assets/games/survive-the-week-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Survive the Week, a one-minute LavaMoon game: what kind of tech worker are you?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Survive the Week: what kind of tech worker are you?">
 <meta name="twitter:description" content="Ten messages, ten seconds each. Find your work-week type.">
@@ -550,7 +551,8 @@ function finish() {
 function renderEnd() {
   const end = S.ending, [name, quip] = T().end[end];
   const status = S.fail ? T().failedOn(T().dayLong[S.failDay]) : T().kept;
-  const url = PAGE + '?r=' + end + '&lang=' + lang;
+  // each ending has its own small page with its own preview image, which sends visitors on to the game
+  const url = `https://lavamoonai.com/games/survive-the-week/r/${end}${lang === 'zh' ? '-zh' : ''}.html`;
   board.innerHTML = `<div class="result" id="result">
       <p class="k">${T().you} · ${status}</p>
       <h2>${esc(name)}</h2><p class="quip">${esc(quip)}</p>
@@ -571,7 +573,10 @@ function renderEnd() {
 async function shareResult(text) {
   const note = $('note');
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({title: T().title, text}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    // pass the link as url so Messages and other apps build a rich preview from the page's og tags
+    const link = (text.match(/https:\/\/\S+/) || [])[0];
+    const data = link ? {title: T().title, text: text.replace(link, '').trim(), url: link} : {title: T().title, text};
+    try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(text); note.textContent = T().copied; return; } catch (e) {}
   note.textContent = T().copyFail + ' ' + text;

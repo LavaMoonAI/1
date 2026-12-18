@@ -15,6 +15,7 @@
 <meta property="og:image" content="https://lavamoonai.com/assets/games/peak-hour-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Peak Hour, a LavaMoon game about running a GPU fleet through a day of chatbot traffic">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Peak Hour: can you run a GPU fleet for a day?">
 <meta name="twitter:description" content="Scale GPU replicas through a day of chatbot traffic at the lowest cost per million tokens.">
@@ -457,7 +458,10 @@ function finish() {
 async function shareScore(text, url) {
   const note = $('note');
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({title: 'Peak Hour', text}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    // pass the link as url so Messages and other apps build a rich preview from the page's og tags
+    const link = (text.match(/https:\/\/\S+/) || [])[0];
+    const data = link ? {title: 'Peak Hour', text: text.replace(link, '').trim(), url: link} : {title: 'Peak Hour', text};
+    try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(text); note.textContent = T.copied; return; } catch (e) {}
   note.textContent = T.copyFail; const ta = document.createElement('textarea');
