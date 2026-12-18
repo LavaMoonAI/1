@@ -569,14 +569,15 @@ function renderEnd() {
       <p class="after">${T().after}</p>
     </div>`;
   $('again').addEventListener('click', start);
-  $('share').addEventListener('click', () => shareResult(T().shareText(name, S.st, url)));
+  const shareTitle = lang === 'zh' ? `我测出来是「${name}」｜打工人生存周` : `I got ${name} | Survive the Week`;
+  $('share').addEventListener('click', () => shareResult(T().shareText(name, S.st, url), shareTitle));
 }
-async function shareResult(text) {
+async function shareResult(text, shareTitle) {
   const note = $('note');
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     // pass the link as url so Messages and other apps build a rich preview from the page's og tags
     const link = (text.match(/https:\/\/\S+/) || [])[0];
-    const data = link ? {title: T().title, text: text.replace(link, '').trim(), url: link} : {title: T().title, text};
+    const data = link ? {title: shareTitle, text: text.replace(link, '').trim(), url: link} : {title: shareTitle, text};
     try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(text); note.textContent = T().copied; return; } catch (e) {}
