@@ -9,3 +9,7 @@ Copy the newest file in `issues/` to `issues/NN-short-slug.html` (two-digit issu
 ## Tools and guides
 
 `tools/` holds the product pages (inference calculator, training planner), and the free in-browser calculator (`cost-per-token-calculator.html`, plain JS: cost per token plus weekly utilization, same formulas and default GPU prices as the paid workbook). The free offer is the web try-out, not a download: `free-utilization-sheet.html` only redirects to it. Each Buy button has `href="#buy-..."` and a `<!-- GUMROAD -->` comment: replace the href with the Gumroad product link before the page goes live. `guides/` holds evergreen pages (GPU prices, self-host vs API); update their "Last checked" date and numbers when prices move. Add any new page to `sitemap.xml`.
+
+## Games
+
+`games/peak-hour.html` is Peak Hour, a single-file canvas game (plain JS, no libraries, English and Chinese) that sends players to the free calculator. Game rules sit between the `LOGIC START` and `LOGIC END` comments so a Node script can replay them to check difficulty. Its share preview is `assets/games/peak-hour-cover.png`.

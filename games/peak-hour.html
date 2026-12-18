@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peak Hour: run a GPU fleet for a day | LavaMoon</title>
+<meta name="claude:search" content="Peak Hour, a free browser game from LavaMoon: you run the GPUs behind an AI chatbot for one day, adding and removing model replicas as traffic rises and falls, trying to serve 99% of requests at the lowest cost per million tokens. Dark canvas with a traffic chart and glowing server racks, three days of rising difficulty, share your score, English and Chinese.">
+<meta name="description" content="A two-minute browser game: run the GPUs behind a chatbot through one day of traffic. Serve 99% of requests and spend as little as you can per million tokens.">
+<link rel="canonical" href="https://lavamoonai.com/games/peak-hour.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Peak Hour: can you run a GPU fleet for a day?">
+<meta property="og:description" content="Scale GPU replicas through a day of chatbot traffic. Serve 99% of requests at the lowest cost per million tokens. Free, two minutes, works on your phone.">
+<meta property="og:url" content="https://lavamoonai.com/games/peak-hour.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/games/peak-hour-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Peak Hour: can you run a GPU fleet for a day?">
+<meta name="twitter:description" content="Scale GPU replicas through a day of chatbot traffic at the lowest cost per million tokens.">
+<meta name="twitter:image" content="https://lavamoonai.com/assets/games/peak-hour-cover.png">
+<meta name="theme-color" content="#0b0f1c">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.game-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:28px 0 14px}
+.game-head h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.game-head p{margin:0;color:var(--muted);font-size:16px;max-width:38em;line-height:1.5}
+.lang{font:600 14px var(--sans);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.lang:hover{border-color:var(--accent);color:var(--accent)}
+.game{max-width:980px;margin:0 auto;font-family:var(--sans);scroll-margin-top:6px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#0b0f1c;aspect-ratio:16/9;width:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.stage canvas{display:block;width:100%;height:100%}
+.pausebtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 16px var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.pausebtn:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}
+.overlay{position:absolute;inset:0;display:flex;padding:14px;background:rgba(8,10,20,.74);overflow-y:auto;overscroll-behavior:contain}
+.overlay.hidden{display:none}
+.card{margin:auto;background:#fff;color:#141824;border-radius:16px;padding:20px;max-width:440px;width:100%;font-size:15px;line-height:1.45}
+.card h2{font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0 0 10px;color:#3b4250}
+.card .row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e6e0d6;padding:6px 0}
+.card .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .row.hl b{color:#d6401c}
+.card .go{display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;min-height:50px;border:0;border-radius:12px;background:#d6401c;color:#fff;font:700 17px var(--sans);cursor:pointer;touch-action:manipulation}
+.card .sec{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;min-height:46px;border:1.5px solid #141824;border-radius:12px;background:#fff;color:#141824;font:600 15px var(--sans);cursor:pointer;text-decoration:none;touch-action:manipulation}
+.card .sec:hover{border-color:#d6401c;color:#d6401c}
+.card .note{font-size:13px;color:#5f6773;margin:8px 0 0;text-align:center;min-height:1.2em}
+.card .days{display:flex;gap:8px;margin:4px 0 6px;flex-wrap:wrap}
+.card .days button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #d8d2c6;background:#fff;color:#141824;font:600 14px var(--sans);cursor:pointer}
+.card .days button[aria-pressed=true]{border-color:#d6401c;color:#d6401c}
+.card .days button:disabled{opacity:.4;cursor:default}
+.card .go:focus-visible,.card .sec:focus-visible,.card .days button:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+.hud span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
+.controls{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:10px;padding:10px 0;position:sticky;bottom:0;background:var(--bg);z-index:3}
+.controls button{min-height:56px;border-radius:14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:700 19px var(--sans);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.controls button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.controls button:active{transform:scale(.97)}
+.controls button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.controls button:disabled{opacity:.35}
+.keys{color:var(--muted);font-size:14px;margin:4px 0 0}
+.explain{max-width:700px;margin:40px auto 0;font-family:var(--sans)}
+.explain h2{font-size:22px;margin:0 0 8px}
+.explain p{color:var(--text);margin:0 0 14px}
+.explain .rules{padding-left:1.2em;margin:0 0 14px;color:var(--text)}
+.explain .rules li{margin:4px 0}
+.cta{margin:24px 0 0;padding:22px;border:1.5px solid var(--accent);border-radius:16px}
+.cta h2{font-size:20px;margin:0 0 6px}
+.cta p{margin:0 0 14px;font-size:16px}
+.cta .btn{margin:0 8px 8px 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+@media (max-width:640px){
+  .game-head{padding:18px 0 10px}
+  .game-head p{font-size:15px}
+  .stage{aspect-ratio:auto;height:clamp(300px,calc(100svh - 210px),560px);border-radius:14px}
+  .hud{gap:6px;margin-top:8px}
+  .hud div{padding:6px 8px;border-radius:10px}
+  .hud b{font-size:17px}
+  .hud span{font-size:11px}
+  .controls{padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+  .controls button{min-height:60px;font-size:20px}
+  .keys{display:none}
+  .foot{margin-top:56px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="../tools/index.html">Tools</a>
+      <a class="hide-sm" href="../index.html#guides">Guides</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="game-head">
+    <div>
+      <p class="kicker" style="margin:0 0 6px"><a href="../index.html">LavaMoon</a> · <span data-t="kicker">Game</span></p>
+      <h1>Peak Hour</h1>
+      <p data-t="dek">You run the GPUs behind a chatbot. Get through one day of traffic, serve every request, and spend as little as you can.</p>
+    </div>
+    <button class="lang" id="lang" type="button">中文</button>
+  </div>
+
+  <section class="game" id="game" aria-label="Peak Hour game">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <button class="pausebtn" id="pause" type="button" aria-label="Pause">❚❚</button>
+      <div class="overlay" id="ov"><div class="card" id="card" role="dialog" aria-live="polite"></div></div>
+    </div>
+    <div class="hud" aria-live="off">
+      <div><b id="hTime">06:00</b><span id="lDay">Day 1 of 3</span></div>
+      <div><b id="hRep">0</b><span data-t="lRep">Replicas</span></div>
+      <div><b id="hSla">100%</b><span id="lSla">Served (goal 97%)</span></div>
+      <div><b id="hCost">–</b><span data-t="lCost">$ per 1M tokens</span></div>
+    </div>
+    <div class="controls">
+      <button id="minus" type="button" aria-label="Remove a replica">−1</button>
+      <button id="plus" type="button" class="main" aria-label="Add a replica">+1</button>
+      <button id="plus5" type="button" aria-label="Add five replicas">+5</button>
+    </div>
+    <p class="keys" data-t="keys">Keyboard: ↑ adds a replica, ↓ removes one, Shift+↑ adds five, space pauses.</p>
+  </section>
+
+  <section class="explain">
+    <h2 data-t="howH">How it works</h2>
+    <ul class="rules">
+      <li data-t="r1">Each replica is 2 H100s. It serves 1,800 tokens a second and costs $9 an hour.</li>
+      <li data-t="r2">You pay from the moment you add a replica, but it takes 30 minutes to warm up before it serves anything.</li>
+      <li data-t="r3">Serve enough requests over the day: 97% on day 1, 98% on day 2 and 99% on day 3. Below that, users notice and you replay the day.</li>
+      <li data-t="r4">The dotted line is a usual day. Spikes come on top, and you get a short warning before each one.</li>
+      <li data-t="r5">Your score is cost per million tokens. The card at the end compares it with a fleet sized for the peak and never scaled down.</li>
+    </ul>
+    <p data-t="why">This is the same trade-off a real serving team makes every day: warm-up time forces you to buy headroom, and every idle GPU-hour raises your cost per token.</p>
+    <div class="cta">
+      <h2 data-t="ctaH">Now try it with your own numbers</h2>
+      <p data-t="ctaP">The free calculator turns your GPU price, throughput and hourly traffic into your real cost per million tokens and fleet utilization.</p>
+      <a class="btn" href="../tools/cost-per-token-calculator.html" data-t="ctaA">Open the free calculator</a>
+      <a class="btn ghost" href="../issues/01-where-your-inference-dollars-go.html" data-t="ctaB">Read: where inference dollars go</a>
+    </div>
+    <aside class="subscribe">
+      <h2 data-t="subH">Get one issue every Monday</h2>
+      <p data-t="subP">LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe" data-t="subA">Subscribe free on Substack</a>
+    </aside>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../tools/index.html">Tools</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+// ===== LOGIC START (pure game rules; also used by the balance test) =====
+const CAP = 1800, COST_HR = 9, WARM_MIN = 30, DAY_HOURS = 18, DAY_SEC = 75, START_REPS = 4;
+const DAYS = [
+  {peak: 30000, trough: 5000, spikes: 1, mult: [1.2, 1.35], len: [0.6, 1.0], warn: 1.5, sla: 0.97},
+  {peak: 40000, trough: 6000, spikes: 2, mult: [1.25, 1.45], len: [0.6, 1.2], warn: 1.0, sla: 0.98},
+  {peak: 52000, trough: 7000, spikes: 3, mult: [1.3, 1.55], len: [0.5, 1.3], warn: 0.75, sla: 0.99},
+];
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+// spikes land between 09:00 and 21:30, at least 2 game hours apart
+function makeSpikes(d, seed) {
+  const D = DAYS[d], r = rng(seed * 2654435761 + d * 7919 + 17), out = [];
+  let tries = 0;
+  while (out.length < D.spikes && tries++ < 200) {
+    const at = 3 + r() * 12.5;
+    if (out.some(s => Math.abs(s.at - at) < 2)) continue;
+    out.push({at, len: D.len[0] + r() * (D.len[1] - D.len[0]), mult: D.mult[0] + r() * (D.mult[1] - D.mult[0])});
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+// demand in tokens/sec, h = game hours since 06:00
+function baseDemand(d, h) {
+  const D = DAYS[d], clock = h + 6;
+  const morning = Math.exp(-((clock - 11.5) ** 2) / 6), evening = Math.exp(-((clock - 20.5) ** 2) / 5);
+  return D.trough + (D.peak - D.trough) * Math.min(1, 0.75 * morning + evening);
+}
+function demandAt(d, spikes, h) {
+  let v = baseDemand(d, h);
+  for (const s of spikes) if (h >= s.at && h < s.at + s.len) v *= s.mult;
+  return v;
+}
+function newState(d, seed) {
+  const reps = [];
+  for (let i = 0; i < START_REPS; i++) reps.push({ready: true, warm: WARM_MIN});
+  return {day: d, seed, t: 0, reps, cost: 0, served: 0, dropped: 0, hist: [], spikes: makeSpikes(d, seed), events: [], done: false};
+}
+function readyCount(S) { let n = 0; for (const r of S.reps) if (r.ready) n++; return n; }
+function addReps(S, k) { for (let i = 0; i < k; i++) S.reps.push({ready: false, warm: 0}); }
+function removeRep(S) {
+  if (!S.reps.length) return;
+  let i = -1;
+  for (let j = S.reps.length - 1; j >= 0; j--) if (!S.reps[j].ready) { i = j; break; }
+  S.reps.splice(i >= 0 ? i : S.reps.length - 1, 1);
+}
+function tick(S, dh) {
+  dh = Math.min(dh, DAY_HOURS - S.t);
+  S.t += dh;
+  for (const r of S.reps) if (!r.ready) { r.warm += dh * 60; if (r.warm >= WARM_MIN) r.ready = true; }
+  const dem = demandAt(S.day, S.spikes, S.t), cap = readyCount(S) * CAP;
+  S.cost += S.reps.length * COST_HR * dh;
+  S.served += Math.min(dem, cap) * 3600 * dh;
+  S.dropped += Math.max(0, dem - cap) * 3600 * dh;
+  S.hist.push({t: S.t, dem, cap});
+  const warn = DAYS[S.day].warn;
+  S.spikes.forEach((s, i) => {
+    if (!s.warned && S.t >= s.at - warn) { s.warned = true; S.events.push({kind: 'warn', spike: s}); }
+    if (!s.hit && S.t >= s.at) { s.hit = true; S.events.push({kind: 'spike', spike: s}); }
+  });
+  if (S.t >= DAY_HOURS - 1e-9) S.done = true;
+}
+function slaOf(S) { const tot = S.served + S.dropped; return tot ? S.served / tot : 1; }
+function cpmOf(S) { return S.served ? S.cost / S.served * 1e6 : 0; }
+// cost per 1M tokens for a fleet sized for the day's highest demand and never scaled down
+function staticCpm(d, spikes) {
+  let peak = 0, tok = 0;
+  for (let h = 0; h < DAY_HOURS; h += 0.01) { const v = demandAt(d, spikes, h); peak = Math.max(peak, v); tok += v * 36; }
+  return Math.ceil(peak / CAP) * COST_HR * DAY_HOURS / tok * 1e6;
+}
+function gradeOf(pass, c, st) { return !pass ? 'fail' : c <= st * 0.58 ? 'top' : c <= st * 0.72 ? 'good' : 'ok'; }
+if (typeof module !== 'undefined') { module.exports = {CAP, COST_HR, WARM_MIN, DAY_HOURS, DAY_SEC, DAYS, newState, tick, addReps, removeRep, readyCount, baseDemand, demandAt, slaOf, cpmOf, staticCpm, gradeOf}; return; }
+// ===== LOGIC END =====
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAGE = 'https://lavamoonai.com/games/peak-hour.html';
+
+const TXT = {
+  en: {
+    kicker: 'Game', dek: 'You run the GPUs behind a chatbot. Get through one day of traffic, serve every request, and spend as little as you can.',
+    lRep: 'Replicas', lSla: 'Served', lCost: '$ per 1M tokens', dayOf: (d) => `Day ${d} of 3`, warming: (n) => `${n} warming`,
+    keys: 'Keyboard: ↑ adds a replica, ↓ removes one, Shift+↑ adds five, space pauses.',
+    howH: 'How it works',
+    r1: 'Each replica is 2 H100s. It serves 1,800 tokens a second and costs $9 an hour.',
+    r2: 'You pay from the moment you add a replica, but it takes 30 minutes to warm up before it serves anything.',
+    r3: 'Serve enough requests over the day: 97% on day 1, 98% on day 2 and 99% on day 3. Below that, users notice and you replay the day.',
+    r4: 'The dotted line is a usual day. Spikes come on top, and you get a short warning before each one.',
+    r5: 'Your score is cost per million tokens. The card at the end compares it with a fleet sized for the peak and never scaled down.',
+    why: 'This is the same trade-off a real serving team makes every day: warm-up time forces you to buy headroom, and every idle GPU-hour raises your cost per token.',
+    ctaH: 'Now try it with your own numbers', ctaP: 'The free calculator turns your GPU price, throughput and hourly traffic into your real cost per million tokens and fleet utilization.',
+    ctaA: 'Open the free calculator', ctaB: 'Read: where inference dollars go',
+    subH: 'Get one issue every Monday', subP: 'LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.', subA: 'Subscribe free on Substack',
+    names: ['A normal Tuesday', 'Launch day', 'Going viral'],
+    intros: [
+      'Traffic climbs through the morning, dips after lunch and peaks in the evening. One spike today.',
+      'Your company ships a new feature. Two spikes on top of a bigger day, with less warning.',
+      'Someone famous posted about your bot. Three spikes and very little warning. Keep some headroom.',
+    ],
+    introTip: 'Traffic starts climbing right away, and new replicas need 30 minutes to warm up, so add early. Green is ready capacity, orange is demand, dotted is a usual day.',
+    friend: (c) => `A friend got <b>$${c}</b> per 1M tokens on this exact day. Same traffic, same spikes. Can you beat it?`,
+    pick: 'Pick a day', start: 'Start the day',
+    warnB: (t) => `Heads-up: spike at ${t}`, spikeB: 'Traffic spike!',
+    need: (n, r) => `Need ${n} · Ready ${r}`, legendCap: 'ready', legendDem: 'demand', legendUsual: 'usual day',
+    grades: {top: 'Lava-cool', good: 'Solid', ok: 'Pricey but up', fail: 'Users noticed'},
+    passP: 'You kept the bot up all day.', failP: (p, g) => `Only ${p}% of requests were served, and today needs ${g}%. Add replicas earlier, before the climb.`, goal: (g) => `Today's goal: serve ${g}% of requests at the lowest cost per 1M tokens.`, lSlaGoal: (g) => `Served (goal ${g}%)`,
+    rowSla: 'Requests served', rowCpm: 'Your cost per 1M tokens', rowStatic: 'Fleet sized for peak, never scaled', rowBill: 'GPU bill for the day', rowBest: 'Your best on this day',
+    next: 'Next day', again: 'Play this day again', retry: 'Try this day again', restart: 'Play from day 1',
+    share: 'Share my score', calc: 'Try the free cost calculator →',
+    copied: 'Copied. Paste it anywhere.', copyFail: 'Copy this:',
+    shareText: (name, p, c, st, url) => `I ran a GPU fleet through "${name}" in Peak Hour: ${p}% of requests served at $${c} per 1M tokens (a fleet that never scales: $${st}). Same day, same traffic, can you beat it? ${url}`,
+    paused: 'Paused', resume: 'Resume', allDone: 'You got through all three days. Replay any day to lower your cost.',
+    ariaAdd: 'Add a replica', ariaAdd5: 'Add five replicas', ariaRemove: 'Remove a replica', ariaPause: 'Pause',
+  },
+  zh: {
+    kicker: '小游戏', dek: '你负责一个聊天机器人背后的 GPU。撑过一天的流量，请求都要接住，钱花得越少越好。',
+    lRep: '副本', lSla: '接住的请求', lCost: '每百万 token 成本', dayOf: (d) => `第 ${d} 天 / 共 3 天`, warming: (n) => `${n} 个预热中`,
+    keys: '键盘：↑ 加一个副本，↓ 减一个，Shift+↑ 加五个，空格暂停。',
+    howH: '玩法',
+    r1: '每个副本是 2 张 H100，每秒出 1,800 个 token，每小时 $9。',
+    r2: '一加上就开始计费，但要预热 30 分钟才能接流量。',
+    r3: '全天要接住足够多的请求：第 1 天 97%，第 2 天 98%，第 3 天 99%。低于这个数用户会感觉到，这一天要重来。',
+    r4: '虚线是平常一天的流量。尖峰会叠在上面，来之前会提前预警。',
+    r5: '分数是每百万 token 成本。结束时会和“按峰值开机、全天不缩”的做法对比。',
+    why: '这就是真实推理团队每天在做的取舍：预热时间逼你多留余量，而每一个闲着的 GPU 小时都会推高每个 token 的成本。',
+    ctaH: '用你自己的数字算一算', ctaP: '免费计算器：填上 GPU 价格、吞吐和每小时流量，算出你真实的每百万 token 成本和集群利用率。',
+    ctaA: '打开免费计算器', ctaB: '读第 1 期：推理的钱花在哪',
+    subH: '每周一一期', subP: 'LavaMoon 是一份周刊（英文），讲 AI 系统怎么训练、怎么上线、钱怎么花，写给做系统的工程师和管预算的人。', subA: '在 Substack 免费订阅',
+    names: ['平常的周二', '上线日', '突然爆火'],
+    intros: [
+      '流量上午爬升，午饭后回落，晚上到顶。今天有一个尖峰。',
+      '公司今天上线新功能。整体更忙，有两个尖峰，预警时间更短。',
+      '有大 V 转发了你的机器人。三个尖峰，预警很短，记得多留余量。',
+    ],
+    introTip: '一开始流量就往上走，新副本要预热 30 分钟，所以要提前加。绿线是已就绪的容量，橙线是需求，虚线是平常一天。',
+    friend: (c) => `你朋友在同一天打出了每百万 token <b>$${c}</b>。流量和尖峰完全一样，你能更低吗？`,
+    pick: '选一天', start: '开始这一天',
+    warnB: (t) => `预警：${t} 有尖峰`, spikeB: '流量尖峰！',
+    need: (n, r) => `需要 ${n} · 就绪 ${r}`, legendCap: '就绪', legendDem: '需求', legendUsual: '平常',
+    grades: {top: '省到极致', good: '很稳', ok: '贵了点，但没挂', fail: '用户卡住了'},
+    passP: '机器人全天没掉线。', failP: (p, g) => `只接住了 ${p}% 的请求，今天要 ${g}% 才算过。试试在流量爬升之前就加副本。`, goal: (g) => `今天的目标：接住 ${g}% 的请求，每百万 token 成本越低越好。`, lSlaGoal: (g) => `接住（目标 ${g}%）`,
+    rowSla: '接住的请求', rowCpm: '你的每百万 token 成本', rowStatic: '按峰值开机、全天不缩', rowBill: '当天 GPU 账单', rowBest: '这一天你的最好成绩',
+    next: '下一天', again: '再玩这一天', retry: '重来这一天', restart: '从第 1 天开始',
+    share: '分享我的成绩', calc: '试试免费成本计算器 →',
+    copied: '已复制，可以直接粘贴。', copyFail: '复制下面这段：',
+    shareText: (name, p, c, st, url) => `我在 Peak Hour 里扛过了「${name}」：接住 ${p}% 的请求，每百万 token $${c}（全天按峰值开机要 $${st}）。同一天同样的流量，你来试试：${url}`,
+    paused: '已暂停', resume: '继续', allDone: '三天都过了。可以重玩任意一天，把成本压得更低。',
+    ariaAdd: '加一个副本', ariaAdd5: '加五个副本', ariaRemove: '减一个副本', ariaPause: '暂停',
+  },
+};
+
+const store = {
+  get(k, f) { try { const v = localStorage.getItem('peakhour.' + k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem('peakhour.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const qs = new URLSearchParams(location.search);
+let lang = store.get('lang', null) || (qs.get('lang') === 'zh' || /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+let T = TXT[lang];
+let best = store.get('best', {});
+let unlocked = store.get('unlocked', 1);
+let S = null, paused = true, last = 0, banner = null;
+let pickDay = 0, pickSeed = null, friendScore = null;
+
+// a shared link opens the same day and traffic
+if (qs.has('day')) {
+  const d = Math.min(3, Math.max(1, parseInt(qs.get('day'), 10) || 1)) - 1;
+  pickDay = d; unlocked = Math.max(unlocked, d + 1);
+  const sd = parseInt(qs.get('seed'), 10); if (sd > 0) pickSeed = sd;
+  const vs = parseFloat(qs.get('vs')); if (vs > 0 && vs < 100) friendScore = vs.toFixed(2);
+}
+
+function applyLang() {
+  T = TXT[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+  $('plus').setAttribute('aria-label', T.ariaAdd); $('plus5').setAttribute('aria-label', T.ariaAdd5);
+  $('minus').setAttribute('aria-label', T.ariaRemove); $('pause').setAttribute('aria-label', T.ariaPause);
+  hud();
+}
+
+function clockStr(h) { const c = 6 + h, hh = Math.floor(c) % 24, mm = Math.floor((c - Math.floor(c)) * 60); return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
+
+function hud() {
+  const d = S ? S.day : pickDay;
+  $('lDay').textContent = T.dayOf(d + 1);
+  $('lSla').textContent = T.lSlaGoal(Math.round(DAYS[d].sla * 100));
+  if (!S) { $('hTime').textContent = '06:00'; $('hRep').textContent = START_REPS; $('hSla').textContent = '100%'; $('hCost').textContent = '–'; }
+  else {
+    $('hTime').textContent = clockStr(S.t);
+    const w = S.reps.length - readyCount(S);
+    $('hRep').textContent = S.reps.length + (w ? ` (+${w})` : '');
+    $('hRep').title = w ? T.warming(w) : '';
+    const s = slaOf(S);
+    $('hSla').textContent = (Math.floor(s * 1000) / 10).toFixed(1) + '%';
+    $('hSla').style.color = s >= DAYS[S.day].sla ? '' : 'var(--accent)';
+    $('hCost').textContent = S.served ? '$' + cpmOf(S).toFixed(2) : '–';
+  }
+  const live = S && !S.done;
+  $('pause').textContent = live && paused ? '▶' : '❚❚';
+  $('pause').style.visibility = live ? 'visible' : 'hidden';
+  ['plus', 'plus5', 'minus'].forEach(id => $(id).disabled = !live || paused);
+}
+
+function act(fn) { if (!S || S.done || paused) return; fn(); if (navigator.vibrate && !reduce) try { navigator.vibrate(8); } catch (e) {} hud(); }
+const add1 = () => act(() => addReps(S, 1)), add5 = () => act(() => addReps(S, 5)), rem1 = () => act(() => removeRep(S));
+
+function setPaused(p) {
+  if (!S || S.done) return;
+  paused = p; last = performance.now();
+  if (p) card(`<h2>${T.paused}</h2><button class="go" id="go" type="button">${T.resume}</button>`, () => setPaused(false));
+  else $('ov').classList.add('hidden');
+  hud();
+}
+
+let goHandler = null;
+function card(html, onGo) {
+  $('card').innerHTML = html; $('ov').classList.remove('hidden'); $('ov').scrollTop = 0;
+  goHandler = onGo;
+  const go = $('go'); if (go) { go.addEventListener('click', () => goHandler && goHandler()); try { go.focus({preventScroll: true}); } catch (e) {} }
+}
+
+function intro() {
+  S = null; paused = true;
+  const d = pickDay;
+  const days = [0, 1, 2].map(i => `<button type="button" data-day="${i}" aria-pressed="${i === d}" ${i + 1 > unlocked ? 'disabled' : ''}>${i + 1}</button>`).join('');
+  card(`<h2>${lang === 'zh' ? `第 ${d + 1} 天：` : `Day ${d + 1}: `}${T.names[d]}</h2>
+    ${friendScore && pickSeed ? `<p>${T.friend(friendScore)}</p>` : ''}
+    <p>${T.intros[d]}</p><p><b>${T.goal(Math.round(DAYS[d].sla * 100))}</b></p><p>${T.introTip}</p>
+    ${unlocked > 1 ? `<div class="days" aria-label="${T.pick}">${days}</div>` : ''}
+    <button class="go" id="go" type="button">${T.start}</button>`, () => begin(d));
+  $('card').querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+    const nd = +b.dataset.day; if (nd !== pickDay) { pickDay = nd; pickSeed = null; friendScore = null; } intro();
+  }));
+  hud();
+}
+
+function begin(d) {
+  const seed = pickSeed || (1 + Math.floor(Math.random() * 999999));
+  S = newState(d, seed); banner = null;
+  $('ov').classList.add('hidden'); paused = false; last = performance.now(); hud();
+  if (innerWidth <= 640) { const g = $('game'); const top = g.getBoundingClientRect().top; if (Math.abs(top) > 4) g.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'}); }
+}
+
+function finish() {
+  paused = true;
+  const d = S.day, s = slaOf(S), c = cpmOf(S), st = staticCpm(d, S.spikes), pass = s >= DAYS[d].sla, g = gradeOf(pass, c, st);
+  const k = 'd' + d; let newBest = false;
+  if (pass && (!best[k] || c < best[k])) { best[k] = c; newBest = true; store.set('best', best); }
+  if (pass && d + 2 > unlocked && d < 2) { unlocked = d + 2; store.set('unlocked', unlocked); }
+  const pct = (Math.floor(s * 1000) / 10).toFixed(1), cs = c.toFixed(2), sts = st.toFixed(2);
+  const url = `${PAGE}?day=${d + 1}&seed=${S.seed}&vs=${cs}${lang === 'zh' ? '&lang=zh' : ''}`;
+  const shareText = T.shareText(T.names[d], pct, cs, sts, url);
+  const nextDay = pass ? (d < 2 ? d + 1 : 0) : d;
+  const goLabel = pass ? (d < 2 ? T.next : T.restart) : T.retry;
+  card(`<h2>${T.grades[g]}</h2>
+    <p>${pass ? (d === 2 ? T.allDone : T.passP) : T.failP(pct, Math.round(DAYS[d].sla * 100))}</p>
+    <div class="row"><span>${T.rowSla}</span><b>${pct}%</b></div>
+    <div class="row hl"><span>${T.rowCpm}</span><b>$${cs}</b></div>
+    <div class="row"><span>${T.rowStatic}</span><b>$${sts}</b></div>
+    <div class="row"><span>${T.rowBill}</span><b>$${Math.round(S.cost).toLocaleString('en-US')}</b></div>
+    ${best[k] ? `<div class="row"><span>${T.rowBest}</span><b>$${best[k].toFixed(2)}${newBest ? ' ★' : ''}</b></div>` : ''}
+    <button class="go" id="go" type="button">${goLabel}</button>
+    ${pass ? `<button class="sec" id="again" type="button">${T.again}</button>` : ''}
+    ${pass ? `<button class="sec" id="share" type="button">${T.share}</button>` : ''}
+    <a class="sec" href="../tools/cost-per-token-calculator.html">${T.calc}</a>
+    <p class="note" id="note"></p>`, () => { pickDay = nextDay; pickSeed = null; friendScore = null; nextDay === d ? begin(d) : intro(); });
+  const again = $('again'); if (again) again.addEventListener('click', () => { pickDay = d; pickSeed = S.seed; begin(d); });
+  const sh = $('share'); if (sh) sh.addEventListener('click', () => shareScore(shareText, url));
+  hud();
+}
+
+async function shareScore(text, url) {
+  const note = $('note');
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({title: 'Peak Hour', text}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); note.textContent = T.copied; return; } catch (e) {}
+  note.textContent = T.copyFail; const ta = document.createElement('textarea');
+  ta.value = text; ta.readOnly = true; ta.style.cssText = 'width:100%;min-height:96px;margin-top:6px;font:13px/1.4 var(--sans);border:1px solid #ddd;border-radius:8px;padding:8px';
+  note.after(ta); ta.focus(); ta.select();
+}
+
+// ---------- drawing ----------
+const F = '-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function rgb(c) { return `rgb(${c[0]},${c[1]},${c[2]})`; }
+function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function kfmt(v) { return v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : String(Math.round(v)); }
+
+function draw(time) {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const small = w < 520;
+  const t = S ? S.t : 0, clock = 6 + t;
+  const day = Math.max(0, Math.min(1, Math.sin((clock - 6) / 13 * Math.PI) * 1.5));
+  const top = mix([10, 14, 38], [96, 156, 220], day), bot = mix([44, 26, 62], [246, 206, 160], day);
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, rgb(top)); g.addColorStop(1, rgb(bot));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+  const gy = Math.round(h * (small ? 0.55 : 0.6));
+  if (day < 0.6) {
+    ctx.globalAlpha = 1 - day / 0.6;
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 50; i++) ctx.fillRect((i * 97.3) % w, (i * 53.1) % (gy * 0.9), 1.5, 1.5);
+    const mx = w * 0.84, my = gy * 0.62, mr = Math.min(w, h) * 0.045;
+    const mg = ctx.createRadialGradient(mx, my, mr * 0.3, mx, my, mr * 2.6);
+    mg.addColorStop(0, 'rgba(255,110,50,.5)'); mg.addColorStop(1, 'rgba(255,110,50,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr * 2.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffe6cf'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // chart
+  const cx = 12, cy = 12, cw = w - 24 - 52, ch = gy - 24;
+  ctx.fillStyle = 'rgba(8,10,22,.55)'; rr(cx, cy, w - 24 - 52 + 0, ch, 12); ctx.fill();
+  const d = S ? S.day : pickDay;
+  const spikes = S ? S.spikes : [];
+  let maxY = DAYS[d].peak * 1.75;
+  if (S) for (const p of S.hist) maxY = Math.max(maxY, p.dem * 1.08, p.cap * 1.08);
+  const padL = 10, padT = small ? 26 : 30, padB = 10;
+  const X = tt => cx + padL + (cw - padL * 2) * tt / DAY_HOURS, Y = v => cy + ch - padB - (ch - padT - padB) * v / maxY;
+  // spike warnings as bands
+  for (const s of spikes) if (s.warned) {
+    ctx.fillStyle = s.hit ? 'rgba(255,90,54,.16)' : 'rgba(255,90,54,.28)';
+    ctx.fillRect(X(s.at), cy + padT - 6, Math.max(2, X(s.at + s.len) - X(s.at)), ch - padT - padB + 6);
+  }
+  // usual day, dotted
+  ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let hh = 0; hh <= DAY_HOURS; hh += 0.25) { const x = X(hh), y = Y(baseDemand(d, hh)); hh ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke(); ctx.restore();
+  // hour ticks
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = `500 ${small ? 10 : 11}px ${F}`;
+  for (const hh of [0, 6, 12, 18]) { const lbl = clockStr(hh); const x = X(hh); ctx.fillText(lbl === '00:00' ? '24:00' : lbl, Math.min(x, cx + cw - 32), cy + ch - 2); }
+  if (S && S.hist.length > 1) {
+    ctx.fillStyle = 'rgba(255,70,50,.55)';
+    for (let i = 1; i < S.hist.length; i++) { const a = S.hist[i - 1], b = S.hist[i]; if (b.dem > b.cap) ctx.fillRect(X(a.t), Y(b.dem), Math.max(1, X(b.t) - X(a.t)), Y(b.cap) - Y(b.dem)); }
+    path(S.hist.map(p => [X(p.t), Y(p.cap)]), '#3fd68a', 2.5, true);
+    path(S.hist.map(p => [X(p.t), Y(p.dem)]), '#ff8a3d', 2.5, false);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(S.t), cy + padT - 6); ctx.lineTo(X(S.t), cy + ch - padB); ctx.stroke();
+  }
+  // legend + need/ready
+  ctx.font = `600 ${small ? 11 : 12}px ${F}`;
+  let lx = cx + 10; const ly = cy + (small ? 16 : 19);
+  for (const [c, lbl, dash] of [['#3fd68a', T.legendCap], ['#ff8a3d', T.legendDem], ['rgba(255,255,255,.6)', T.legendUsual, 1]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.setLineDash(dash ? [3, 3] : []); ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + 12, ly - 4); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(lbl, lx + 16, ly); lx += 16 + ctx.measureText(lbl).width + 12;
+  }
+  if (S) {
+    const need = Math.ceil(demandAt(S.day, S.spikes, S.t) / CAP), rdy = readyCount(S);
+    const txt = T.need(need, rdy);
+    ctx.font = `700 ${small ? 12 : 14}px ${F}`;
+    const tw = ctx.measureText(txt).width;
+    const tx = Math.max(lx + 4, cx + cw - tw - 12);
+    if (tx + tw < cx + cw - 4 || !small) { ctx.fillStyle = need > rdy ? '#ff7a5c' : '#3fd68a'; ctx.fillText(txt, tx, ly); }
+    else { ctx.fillStyle = need > rdy ? '#ff7a5c' : '#3fd68a'; ctx.fillText(txt, cx + 10, ly + 18); }
+  }
+
+  // ground and racks
+  ctx.fillStyle = rgb(mix([20, 22, 38], [58, 60, 74], day)); ctx.fillRect(0, gy, w, h - gy);
+  ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(0, gy, w, 2);
+  if (S) {
+    const n = S.reps.length, aw = w - 24, ah = h - gy - 20;
+    let s = 60, cols = 1, rows = 1;
+    for (; s > 10; s -= 1) { cols = Math.max(1, Math.floor(aw / s)); rows = Math.ceil(n / cols); if (rows * s * 0.82 <= ah) break; }
+    const dem = demandAt(S.day, S.spikes, S.t), cap = Math.max(1, readyCount(S) * CAP), load = Math.min(1, dem / cap);
+    S.reps.forEach((r, i) => { const col = i % cols, row = Math.floor(i / cols); rack(12 + col * s, gy + 12 + row * s * 0.82, s - 6, s * 0.82 - 6, r, load, time); });
+  }
+  // banner
+  if (banner && banner.until > time) {
+    const fs = small ? 17 : 22; ctx.font = `700 ${fs}px ${F}`;
+    const tw = ctx.measureText(banner.text).width, bx = Math.max(8, w / 2 - tw / 2 - 14), by = gy - fs - 26;
+    ctx.fillStyle = banner.kind === 'spike' ? '#d6401c' : '#f0a020'; rr(bx, by, tw + 28, fs + 18, 10); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(banner.text, bx + 14, by + fs + 4);
+  }
+}
+
+function rack(x, y, w, h, r, load, time) {
+  ctx.fillStyle = '#1c2236'; rr(x, y, w, h, Math.min(8, w * 0.15)); ctx.fill();
+  ctx.strokeStyle = r.ready ? '#3a4466' : '#a8862e'; ctx.lineWidth = 1.5; ctx.stroke();
+  const heat = r.ready ? load : 0;
+  ctx.fillStyle = r.ready ? `rgb(${Math.round(60 + 195 * heat)},${Math.round(210 - 120 * heat)},${Math.round(120 - 80 * heat)})` : '#e0ad3a';
+  const frac = r.ready ? Math.max(0.08, heat) : Math.min(1, r.warm / WARM_MIN);
+  rr(x + 4, y + h - Math.max(4, h * 0.14) - 3, (w - 8) * frac, Math.max(3, h * 0.12), 2); ctx.fill();
+  if (w < 16) return;
+  const spin = reduce ? 0 : time / 1000 * (r.ready ? 4 + heat * 14 : 2);
+  for (let k = 0; k < 2; k++) {
+    const fx = x + w * (0.3 + 0.4 * k), fy = y + h * 0.42, fr = Math.min(w * 0.17, h * 0.28);
+    ctx.fillStyle = '#0d1120'; ctx.beginPath(); ctx.arc(fx, fy, fr, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#8b93ad'; ctx.lineWidth = 1.5;
+    for (let b = 0; b < 3; b++) { const a = spin + b * 2.094; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(a) * fr * 0.85, fy + Math.sin(a) * fr * 0.85); ctx.stroke(); }
+  }
+}
+
+function path(pts, color, width, step) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+  pts.forEach(([x, y], i) => { if (!i) ctx.moveTo(x, y); else if (step) { ctx.lineTo(x, pts[i - 1][1]); ctx.lineTo(x, y); } else ctx.lineTo(x, y); });
+  ctx.stroke();
+}
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S && !paused && !S.done) {
+    tick(S, dt / DAY_SEC * DAY_HOURS);
+    while (S.events.length) {
+      const e = S.events.shift();
+      banner = e.kind === 'warn' ? {kind: 'warn', text: T.warnB(clockStr(e.spike.at)), until: now + 2600} : {kind: 'spike', text: T.spikeB, until: now + 1800};
+    }
+    hud();
+    if (S.done) finish();
+  }
+  draw(now);
+  requestAnimationFrame(loop);
+}
+
+$('plus').addEventListener('click', add1);
+$('plus5').addEventListener('click', add5);
+$('minus').addEventListener('click', rem1);
+$('pause').addEventListener('click', () => setPaused(!paused));
+$('lang').addEventListener('click', () => {
+  lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang();
+  if (!S) intro(); else if (S.done) finish(); else if (paused) setPaused(true);
+});
+addEventListener('keydown', e => {
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const live = S && !S.done;
+  if (e.key === 'ArrowUp' || e.key === '+' || e.key === '=') { if (live) { e.shiftKey ? add5() : add1(); e.preventDefault(); } }
+  else if (e.key === 'ArrowDown' || e.key === '-') { if (live) { rem1(); e.preventDefault(); } }
+  else if (e.key === ' ' && live && (e.target === document.body || e.target.closest('#game'))) { setPaused(!paused); e.preventDefault(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.done && !paused) setPaused(true); });
+
+applyLang();
+intro();
+requestAnimationFrame(t => { last = t; loop(t); });
+})();
+</script>
+</body>
+</html>
