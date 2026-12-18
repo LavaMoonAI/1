@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The LLM &amp; ML System Design Interview Playbook | LavaMoon</title>
+<meta name="claude:search" content="LavaMoon product page for a $29 PDF ebook, The LLM & ML System Design Interview Playbook: ten worked ML and LLM system design interview problems with GPU math, a scoring rubric and a manager-round chapter. Shows the cover, two sample pages, the list of problems and a buy button in a sticky price box.">
+<meta name="description" content="Ten worked ML and LLM system design interview problems with real GPU math: serving, training clusters, RAG, cost, a scoring rubric and the manager round. 39-page PDF.">
+<link rel="canonical" href="https://lavamoonai.com/tools/system-design-playbook.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="The LLM &amp; ML System Design Interview Playbook">
+<meta property="og:description" content="Ten worked problems with real GPU math, a scoring rubric and the manager round. $29, PDF.">
+<meta property="og:url" content="https://lavamoonai.com/tools/system-design-playbook.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/tools/playbook-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.buy .bookcover{display:block;width:100%;height:auto;border-radius:6px;margin:0 0 18px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.problems{counter-reset:p;list-style:none;padding:0}
+.problems li{counter-increment:p;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--line)}
+.problems li:last-child{border-bottom:1px solid var(--line)}
+.problems li::before{content:counter(p);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);font:600 13px/28px var(--sans);text-align:center}
+.problems strong{display:block}
+.problems span{color:var(--muted);font-size:15px}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 8px}
+.pages img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+@media (max-width:640px){.pages{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="index.html">Tools</a>
+      <a class="hide-sm" href="../index.html#guides">Guides</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <section class="product">
+    <div>
+      <p class="kicker"><a href="index.html">Tools</a> · PDF ebook</p>
+      <h1>The LLM &amp; ML System Design Interview Playbook</h1>
+      <p class="lede">Most system design guides stop at boxes and arrows. This one teaches you to show, with numbers, that your design fits on the GPUs you have, at the latency you promised, for the money you were given.</p>
+      <div class="post">
+        <p>Interviewers for ML platform, inference and LLM roles now push past the diagram. How many GPUs? How much KV cache per user? What does a million tokens cost, and when do you stop paying an API and serve the model yourself? The Playbook is written from the seat of a platform tech lead who has run distributed LLM training, inference optimization and high-QPS model serving in production.</p>
+        <ul>
+          <li><strong>A 7-step answer framework</strong> with a time budget for a 45-minute round, and the phrases that keep you in charge of it.</li>
+          <li><strong>The numbers that settle most capacity questions</strong>: A100, H100, H200 and B200 specs, 2026 cloud GPU prices, and five formulas for training compute, training memory, KV cache, decode speed and cost per million tokens.</li>
+          <li><strong>10 fully worked problems</strong>, each with clarifying questions, whiteboard arithmetic, a design, a deep dive, failure modes and the follow-ups interviewers ask.</li>
+          <li><strong>A scoring rubric</strong> across seven dimensions, from no hire to strong hire, so you can grade your own practice runs, plus 14 common mistakes.</li>
+          <li><strong>A chapter on the manager and tech-lead round</strong>: a story bank, the questions that come up, and how to answer "how many people does this take?"</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="buy">
+        <img class="bookcover" src="../assets/tools/playbook-book-cover.png" alt="Cover of The LLM &amp; ML System Design Interview Playbook by LavaMoon: white title on black with the LavaMoon crescent." width="600" height="776">
+        <p class="price">$29</p>
+        <p class="sub">One-time purchase. Instant PDF download.</p>
+        <a class="btn" href="https://lavamoon.gumroad.com/l/llm-system-design-playbook" data-gumroad="buy-system-design-playbook">Buy for $29</a>
+        <ul><li>39 pages, US Letter</li><li>10 worked problems</li><li>Scoring rubric and formula sheet</li><li>Every number traced to a public source</li></ul>
+      </aside>
+  </section>
+
+  <div class="narrow post">
+    <h2>The 10 problems</h2>
+    <ol class="problems">
+      <li><strong>Serve a 70B chat assistant to millions of users</strong><span>Peak QPS to GPU count to monthly bill, prefix caching, and the prefill-decode conflict.</span></li>
+      <li><strong>Design a training cluster for a 70B pretraining run</strong><span>GPU-hours from first principles, the parallelism layout, and what MFU you can promise.</span></li>
+      <li><strong>A permission-aware RAG assistant over company documents</strong><span>Retrieval that never leaks a document a user can't open, and how to measure answer quality.</span></li>
+      <li><strong>A recommendation feed for 100 million daily users</strong><span>Candidate generation, ranking and the latency budget of each stage.</span></li>
+      <li><strong>A multi-tenant fine-tuning (LoRA) platform</strong><span>Scheduling many small jobs and serving hundreds of adapters on shared GPUs.</span></li>
+      <li><strong>Estimate the monthly bill, then decide build or buy</strong><span>Hosted API against self-hosting, and the traffic level where the answer flips.</span></li>
+      <li><strong>An LLM gateway for the whole company</strong><span>Routing, quotas, caching, fallbacks and per-team cost reporting.</span></li>
+      <li><strong>An evaluation platform for LLM features</strong><span>Offline suites, LLM judges, shadow traffic and when a win rate is real.</span></li>
+      <li><strong>Keep a 16,000-GPU training run alive</strong><span>Failure rates at scale, checkpoint intervals and how fast you get back to training.</span></li>
+      <li><strong>Vector search over 5 billion items</strong><span>Index choice, memory math, sharding and recall against latency.</span></li>
+    </ol>
+
+    <h2>Inside the book</h2>
+    <div class="pages">
+      <img src="../assets/tools/playbook-page-formulas.png" alt="Sample page 9: training compute, training memory and inference memory formulas, with a table of Llama 3.1 model shapes and KV cache per token." width="1020" height="1320" loading="lazy">
+      <img src="../assets/tools/playbook-page-rubric.png" alt="Sample page 33: the scoring rubric table across seven dimensions, from no hire to strong hire." width="1020" height="1320" loading="lazy">
+    </div>
+    <figcaption>Two of the 39 pages: the formulas that size memory and compute, and the rubric you can grade your own practice runs with.</figcaption>
+
+    <h2>Who it's for</h2>
+    <p>ML and software engineers interviewing for senior, staff or tech-lead roles on ML platform, inference, training or applied LLM teams, and tech leads preparing for their first engineering manager loop.</p>
+
+    <h2>Want the math first?</h2>
+    <p>The <a href="cost-per-token-calculator.html">free calculator</a> runs cost per token and fleet utilization in your browser, and the <a href="../guides/gpu-cloud-prices.html">GPU price guide</a> covers the prices the Playbook uses. The <a href="inference-cost-calculator.html">inference calculator</a> and <a href="training-cost-planner.html">training planner</a> turn the same formulas into Excel models.</p>
+
+    <p class="table-note" style="margin-top:28px">Hardware specs come from vendor datasheets and GPU prices are listed on-demand rates read in December 2026. Hosted-API prices in the worked problems are example tiers, not quotes.</p>
+
+    <aside class="subscribe">
+      <h2>Subscribers get 30% off</h2>
+      <p>LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them. It is free, and every issue ends with a discount code for the tools.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe free on Substack</a>
+    </aside>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="index.html">Tools</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+</body>
+</html>
