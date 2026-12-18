@@ -49,9 +49,10 @@
 .card .sec:hover{border-color:#d6401c;color:#d6401c}
 .card .note{font-size:13px;color:#5f6773;margin:8px 0 0;text-align:center;min-height:1.2em}
 .card .days{display:flex;gap:8px;margin:4px 0 6px;flex-wrap:wrap}
-.card .days button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #d8d2c6;background:#fff;color:#141824;font:600 14px var(--sans);cursor:pointer}
+.card .days button{flex:1;min-width:0;min-height:44px;padding:4px 2px;line-height:1.2;border-radius:10px;border:1.5px solid #d8d2c6;background:#fff;color:#141824;font:600 14px var(--sans);cursor:pointer}
 .card .days button[aria-pressed=true]{border-color:#d6401c;color:#d6401c}
-.card .days button:disabled{opacity:.4;cursor:default}
+.card .days button small{display:block;font-weight:500;font-size:11px;color:#6b6457}
+.card .other{margin:12px 0 0;font-size:13px;color:#6b6457}
 .card .go:focus-visible,.card .sec:focus-visible,.card .days button:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
 .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .hud div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
@@ -270,7 +271,7 @@ const TXT = {
     ],
     introTip: 'Traffic starts climbing right away, and new replicas need 30 minutes to warm up, so add early. Green is ready capacity, orange is demand, dotted is a usual day.',
     friend: (c) => `A friend got <b>$${c}</b> per 1M tokens on this exact day. Same traffic, same spikes. Can you beat it?`,
-    pick: 'Pick a day', start: 'Start the day',
+    pick: 'Pick a day', start: 'Start the day', dayN: (n) => `Day ${n}`, other: 'Or pick a day:',
     warnB: (t) => `Heads-up: spike at ${t}`, spikeB: 'Traffic spike!',
     need: (n, r) => `Need ${n} · Ready ${r}`, legendCap: 'ready', legendDem: 'demand', legendUsual: 'usual day',
     grades: {top: 'Lava-cool', good: 'Solid', ok: 'Pricey but up', fail: 'Users noticed'},
@@ -305,7 +306,7 @@ const TXT = {
     ],
     introTip: '一开始流量就往上走，新副本要预热 30 分钟，所以要提前加。绿线是已就绪的容量，橙线是需求，虚线是平常一天。',
     friend: (c) => `你朋友在同一天打出了每百万 token <b>$${c}</b>。流量和尖峰完全一样，你能更低吗？`,
-    pick: '选一天', start: '开始这一天',
+    pick: '选一天', start: '开始这一天', dayN: (n) => `第 ${n} 天`, other: '或者换一天：',
     warnB: (t) => `预警：${t} 有尖峰`, spikeB: '流量尖峰！',
     need: (n, r) => `需要 ${n} · 就绪 ${r}`, legendCap: '就绪', legendDem: '需求', legendUsual: '平常',
     grades: {top: '省到极致', good: '很稳', ok: '贵了点，但没挂', fail: '用户卡住了'},
@@ -328,14 +329,13 @@ const qs = new URLSearchParams(location.search);
 let lang = store.get('lang', null) || (qs.get('lang') === 'zh' || /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
 let T = TXT[lang];
 let best = store.get('best', {});
-let unlocked = store.get('unlocked', 1);
 let S = null, paused = true, last = 0, banner = null;
 let pickDay = 0, pickSeed = null, friendScore = null;
 
 // a shared link opens the same day and traffic
 if (qs.has('day')) {
   const d = Math.min(3, Math.max(1, parseInt(qs.get('day'), 10) || 1)) - 1;
-  pickDay = d; unlocked = Math.max(unlocked, d + 1);
+  pickDay = d;
   const sd = parseInt(qs.get('seed'), 10); if (sd > 0) pickSeed = sd;
   const vs = parseFloat(qs.get('vs')); if (vs > 0 && vs < 100) friendScore = vs.toFixed(2);
 }
@@ -394,16 +394,27 @@ function card(html, onGo) {
 function intro() {
   S = null; paused = true;
   const d = pickDay;
-  const days = [0, 1, 2].map(i => `<button type="button" data-day="${i}" aria-pressed="${i === d}" ${i + 1 > unlocked ? 'disabled' : ''}>${i + 1}</button>`).join('');
-  card(`<h2>${lang === 'zh' ? `第 ${d + 1} 天：` : `Day ${d + 1}: `}${T.names[d]}</h2>
+  card(`${dayRow(d)}<h2>${lang === 'zh' ? `第 ${d + 1} 天：` : `Day ${d + 1}: `}${T.names[d]}</h2>
     ${friendScore && pickSeed ? `<p>${T.friend(friendScore)}</p>` : ''}
     <p>${T.intros[d]}</p><p><b>${T.goal(Math.round(DAYS[d].sla * 100))}</b></p><p>${T.introTip}</p>
-    ${unlocked > 1 ? `<div class="days" aria-label="${T.pick}">${days}</div>` : ''}
     <button class="go" id="go" type="button">${T.start}</button>`, () => begin(d));
-  $('card').querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
-    const nd = +b.dataset.day; if (nd !== pickDay) { pickDay = nd; pickSeed = null; friendScore = null; } intro();
-  }));
+  bindDays();
   hud();
+}
+
+function dayRow(cur) {
+  return `<div class="days" role="group" aria-label="${T.pick}">${[0, 1, 2].map(i => {
+    const b = best['d' + i];
+    return `<button type="button" data-day="${i}" aria-pressed="${i === cur}">${T.dayN(i + 1)}${b ? `<small>★ $${b.toFixed(2)}</small>` : ''}</button>`;
+  }).join('')}</div>`;
+}
+function bindDays() {
+  $('card').querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+    const nd = +b.dataset.day;
+    if (!S && nd === pickDay) return;
+    if (S || nd !== pickDay) { pickDay = nd; pickSeed = null; friendScore = null; }
+    intro();
+  }));
 }
 
 function begin(d) {
@@ -419,14 +430,13 @@ function finish() {
   const d = S.day, s = slaOf(S), c = cpmOf(S), st = staticCpm(d, S.spikes), pass = s >= DAYS[d].sla, g = gradeOf(pass, c, st);
   const k = 'd' + d; let newBest = false;
   if (pass && (!best[k] || c < best[k])) { best[k] = c; newBest = true; store.set('best', best); }
-  if (pass && d + 2 > unlocked && d < 2) { unlocked = d + 2; store.set('unlocked', unlocked); }
   const pct = (Math.floor(s * 1000) / 10).toFixed(1), cs = c.toFixed(2), sts = st.toFixed(2);
   const url = `${PAGE}?day=${d + 1}&seed=${S.seed}&vs=${cs}${lang === 'zh' ? '&lang=zh' : ''}`;
   const shareText = T.shareText(T.names[d], pct, cs, sts, url);
   const nextDay = pass ? (d < 2 ? d + 1 : 0) : d;
   const goLabel = pass ? (d < 2 ? T.next : T.restart) : T.retry;
   card(`<h2>${T.grades[g]}</h2>
-    <p>${pass ? (d === 2 ? T.allDone : T.passP) : T.failP(pct, Math.round(DAYS[d].sla * 100))}</p>
+    <p>${pass ? (d === 2 && best.d0 && best.d1 ? T.allDone : T.passP) : T.failP(pct, Math.round(DAYS[d].sla * 100))}</p>
     <div class="row"><span>${T.rowSla}</span><b>${pct}%</b></div>
     <div class="row hl"><span>${T.rowCpm}</span><b>$${cs}</b></div>
     <div class="row"><span>${T.rowStatic}</span><b>$${sts}</b></div>
@@ -436,9 +446,11 @@ function finish() {
     ${pass ? `<button class="sec" id="again" type="button">${T.again}</button>` : ''}
     ${pass ? `<button class="sec" id="share" type="button">${T.share}</button>` : ''}
     <a class="sec" href="../tools/cost-per-token-calculator.html">${T.calc}</a>
-    <p class="note" id="note"></p>`, () => { pickDay = nextDay; pickSeed = null; friendScore = null; nextDay === d ? begin(d) : intro(); });
+    <p class="note" id="note"></p>
+    <p class="other">${T.other}</p>${dayRow(-1)}`, () => { pickDay = nextDay; pickSeed = null; friendScore = null; nextDay === d ? begin(d) : intro(); });
   const again = $('again'); if (again) again.addEventListener('click', () => { pickDay = d; pickSeed = S.seed; begin(d); });
   const sh = $('share'); if (sh) sh.addEventListener('click', () => shareScore(shareText, url));
+  bindDays();
   hud();
 }
 
