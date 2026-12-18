@@ -496,7 +496,7 @@ function scoreLoop(qs, answers) {
   const bump = off.avg >= 2.75 ? 12 : off.avg >= 2 ? 5 : 0;
   // weakest and strongest interview (ties go to the later round)
   let weak = 0, strong = 0;
-  for (let i = 0; i < 5; i++) { if (rounds[i].avg <= rounds[weak].avg) weak = i; if (rounds[i].avg >= rounds[strong].avg) strong = i; }
+  for (let i = 0; i < 5; i++) { if (rounds[i].avg <= rounds[weak].avg) weak = i; if (i < 4 && rounds[i].avg >= rounds[strong].avg) strong = i; }
   const band = p >= 85 ? 4 : p >= 65 ? 3 : p >= 45 ? 2 : p >= 25 ? 1 : 0;
   return {rounds, p, level, bump, pulled, weak, strong, band};
 }
@@ -522,7 +522,7 @@ const TXT = {
     rounds: {screen: 'Recruiter screen', coding: 'Coding', people: 'People management', design: 'System design', behavioral: 'Behavioral', offer: 'Offer call'},
     start: 'Start the loop', friend: (p) => `A friend got <b>${p}%</b> on this exact loop. Same questions. Can you beat it?`,
     qOf: (i, n) => `Question ${i} of ${n}`, roundN: (i) => `Interviewer ${i}`,
-    fbH: ['Red flag', 'Weak', 'Fine', 'Strong'], fbFast: ' Quick, too.', timeout: 'Time ran out', timeoutP: 'You froze. In a real room, say your first thought out loud instead.',
+    fbH: ['Red flag', 'Weak', 'Fine', 'Strong'], fbFast: '. Quick, too.', timeout: 'Time ran out', timeoutP: 'You froze. In a real room, say your first thought out loud instead.',
     best: 'Strongest answer:', next: 'Next question', toNext: (r) => `On to: ${r}`, seeResult: 'See the committee decision',
     tags: ['Red flag', 'Weak', 'Fine', 'Strong'],
     verdicts: ['No hire', 'Lean no', 'Hire', 'Strong hire'],
@@ -575,7 +575,7 @@ const TXT = {
     rounds: {screen: 'HR 初筛', coding: '编程', people: '团队管理', design: '系统设计', behavioral: '行为面', offer: '谈 offer'},
     start: '开始面试', friend: (p) => `你朋友在这套题上拿到了 <b>${p}%</b>。题目完全一样，你能更高吗？`,
     qOf: (i, n) => `第 ${i} 题 / 共 ${n} 题`, roundN: (i) => `第 ${i} 位面试官`,
-    fbH: ['红旗', '偏弱', '还行', '好答案'], fbFast: '而且很快。', timeout: '时间到了', timeoutP: '你卡住了。真实面试里，先把第一个想法说出来。',
+    fbH: ['红旗', '偏弱', '还行', '好答案'], fbFast: '，而且很快。', timeout: '时间到了', timeoutP: '你卡住了。真实面试里，先把第一个想法说出来。',
     best: '最好的答案：', next: '下一题', toNext: (r) => `下一轮：${r}`, seeResult: '看委员会的决定',
     tags: ['红旗', '偏弱', '还行', '好答案'],
     verdicts: ['No hire', 'Lean no', 'Hire', 'Strong hire'],
@@ -753,7 +753,7 @@ function renderResult() {
     <p>${esc(T.bandP[R.band])}</p>
     <p class="lvl">${R.pulled ? esc(T.pulled) : lvl}</p>
     <div class="pkt">${rows}</div>
-    <p class="tip">${strongLine}<b>${esc(T.weak)}</b> ${esc(roundName(R.weak, tr))}. ${esc(T.advice[wk])}</p>
+    <p class="tip">${strongLine}<b>${esc(T.weak)}</b> ${esc(roundName(R.weak, tr))}${lang === 'zh' ? '。' : '. '}${esc(T.advice[wk])}</p>
     <div class="stamp"><span>${esc(tr === 'em' ? T.trackEM : T.trackIC)}</span><span>${esc(T.stamp)}</span></div>
     <button class="go" id="share" type="button">${esc(T.share)}</button>
     <p class="note" id="note"></p>
@@ -765,7 +765,7 @@ function renderResult() {
   $('again').addEventListener('click', () => { seed = null; friend = null; history.replaceState(null, '', location.pathname); intro(); });
   if (!reduce) {
     const t0 = performance.now(), el = $('pct');
-    const step = now => { const k = Math.min(1, (now - t0) / 900); if (el.isConnected) { el.textContent = Math.round(R.p * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(step); } };
+    const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / 900)); if (el.isConnected) { el.textContent = Math.round(R.p * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(step); } };
     requestAnimationFrame(step);
   }
 }
