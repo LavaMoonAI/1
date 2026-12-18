@@ -195,9 +195,11 @@ function baseDemand(d, h) {
   return D.trough + (D.peak - D.trough) * Math.min(1, 0.75 * morning + evening);
 }
 function demandAt(d, spikes, h) {
-  let v = baseDemand(d, h);
-  for (const s of spikes) if (h >= s.at && h < s.at + s.len) v *= s.mult;
-  return v;
+  const v = baseDemand(d, h);
+  let extra = 0;
+  // a spike adds a burst on top, sized so it still bites in the afternoon dip
+  for (const s of spikes) if (h >= s.at && h < s.at + s.len) extra += (s.mult - 1) * Math.max(v, 0.65 * DAYS[d].peak);
+  return v + extra;
 }
 function newState(d, seed) {
   const reps = [];
