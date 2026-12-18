@@ -486,6 +486,8 @@ function scoreLoop(qs, answers) {
   const off = rounds[4];
   const pulled = off.red;
   if (pulled) p *= 0.5;
+  // any Lean no or No hire keeps the packet out of the top band
+  for (let i = 0; i < 4; i++) if (rounds[i].v < 2) p = Math.min(p, 84);
   p = Math.max(1, Math.min(97, Math.round(p)));
   // level and package
   let level;
@@ -746,14 +748,14 @@ function renderResult() {
   }).join('');
   const lvl = T.level[tr][R.level] + (R.level !== 'none' && !R.pulled ? T.bump(R.bump) : '');
   const wk = LOOP[R.weak][tr === 'em' ? 1 : 0];
-  const strongLine = R.strong !== R.weak ? `<b>${esc(T.strong)}</b> ${esc(roundName(R.strong, tr))}<br>` : '';
+  const strongLine = R.strong !== R.weak ? `<b>${esc(T.strong)}</b>${lang === 'zh' ? '' : ' '}${esc(roundName(R.strong, tr))}<br>` : '';
   stage.innerHTML = `<div class="card res" role="dialog" aria-labelledby="rh">
     <div class="big"><b id="pct">${reduce ? R.p : 0}%</b><span>${esc(T.odds)}</span></div>
     <p class="verdict" id="rh">${esc(T.bands[R.band])}</p>
     <p>${esc(T.bandP[R.band])}</p>
     <p class="lvl">${R.pulled ? esc(T.pulled) : lvl}</p>
     <div class="pkt">${rows}</div>
-    <p class="tip">${strongLine}<b>${esc(T.weak)}</b> ${esc(roundName(R.weak, tr))}${lang === 'zh' ? '。' : '. '}${esc(T.advice[wk])}</p>
+    <p class="tip">${strongLine}<b>${esc(T.weak)}</b>${lang === 'zh' ? '' : ' '}${esc(roundName(R.weak, tr))}${lang === 'zh' ? '。' : '. '}${esc(T.advice[wk])}</p>
     <div class="stamp"><span>${esc(tr === 'em' ? T.trackEM : T.trackIC)}</span><span>${esc(T.stamp)}</span></div>
     <button class="go" id="share" type="button">${esc(T.share)}</button>
     <p class="note" id="note"></p>
