@@ -15,7 +15,7 @@ Each section is an experiment in what earns money: AI systems sells the Gumroad 
 
 Pages are signed LavaMoon and carry no personal details.
 
-Every page shares one header: the wordmark, the four section links (the current one marked `aria-current="page"`) and a Subscribe button. Copy it from any page when you add a new one. No build step: plain HTML, one stylesheet (`assets/site.css`), and an RSS feed. `.nojekyll` turns off Jekyll.
+Every page shares one header: the wordmark, the four section links (the current one marked `aria-current="page"`) and a Subscribe button. Copy it from any page when you add a new one. No build step: plain HTML, one stylesheet (`assets/site.css`), and an RSS feed. Pages link the stylesheets as `site.css?v=N`; raise N on every page when you change a stylesheet, so returning visitors get the new styles. `.nojekyll` turns off Jekyll.
 
 ## Adding a new issue
 
