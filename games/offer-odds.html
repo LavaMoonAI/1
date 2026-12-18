@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offer Odds: a big-tech interview loop in two minutes | LavaMoon</title>
+<meta name="claude:search" content="Offer Odds, a free browser game from LavaMoon that simulates a North American big-tech interview loop: recruiter screen, coding or people management, system design, behavioral and the offer call. Eight timed multiple-choice questions, a one-line coaching note after each, then your offer probability, each interviewer's verdict and the level you'd be offered. Engineer and engineering manager tracks, English and Chinese, share your result.">
+<meta name="description" content="Eight timed interview questions, five interviewers, one hiring committee. Play an engineer or engineering manager loop and see your odds of getting the offer.">
+<link rel="canonical" href="https://lavamoonai.com/games/offer-odds.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="Offer Odds: would you get the offer?">
+<meta property="og:description" content="A big-tech interview loop in two minutes: eight timed questions, five interviewers, and your odds of getting the offer. Free, works on your phone.">
+<meta property="og:url" content="https://lavamoonai.com/games/offer-odds.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Offer Odds: would you get the offer?">
+<meta name="twitter:description" content="Eight timed interview questions, five interviewers, and your odds of getting the offer.">
+<meta name="theme-color" content="#0b0f1c">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/guides.css">
+<style>
+.game-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:28px 0 14px}
+.game-head h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.game-head p{margin:0;color:var(--muted);font-size:16px;max-width:38em;line-height:1.5}
+.lang{font:600 14px var(--sans);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.lang:hover{border-color:var(--accent);color:var(--accent)}
+.game{max-width:760px;margin:0 auto;font-family:var(--sans)}
+.stage{position:relative;border-radius:18px;background:#0b0f1c;background-image:radial-gradient(circle at 85% 0%,rgba(214,64,28,.22),transparent 55%);padding:18px;min-height:520px;display:flex;color:#eef0f5}
+.card{margin:auto;background:#fff;color:#141824;border-radius:16px;padding:20px;max-width:560px;width:100%;font-size:15px;line-height:1.45}
+.card h2{font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0 0 10px;color:#3b4250}
+.go{display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;min-height:50px;border:0;border-radius:12px;background:#d6401c;color:#fff;font:700 17px var(--sans);cursor:pointer;touch-action:manipulation;text-decoration:none}
+.sec{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;min-height:46px;border:1.5px solid #141824;border-radius:12px;background:#fff;color:#141824;font:600 15px var(--sans);cursor:pointer;text-decoration:none;touch-action:manipulation;text-align:center;padding:0 10px}
+.sec:hover{border-color:#d6401c;color:#d6401c}
+.go:focus-visible,.sec:focus-visible,.opt:focus-visible,.tracks button:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+.note{font-size:13px;color:#5f6773;margin:8px 0 0;text-align:center;min-height:1.2em}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.tracks button{min-height:64px;padding:8px;line-height:1.25;border-radius:12px;border:1.5px solid #d8d2c6;background:#fff;color:#141824;font:700 15px var(--sans);cursor:pointer;text-align:left}
+.tracks button small{display:block;font-weight:500;font-size:12px;color:#6b6457;margin-top:2px}
+.tracks button[aria-pressed=true]{border-color:#d6401c;box-shadow:inset 0 0 0 1px #d6401c}
+.loop{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:4px}
+.loop li{display:flex;gap:10px;align-items:center;font-size:14px;color:#3b4250}
+.loop li span{flex:none;width:24px;height:24px;border-radius:50%;background:#f1ece4;color:#141824;font:700 12px var(--sans);display:flex;align-items:center;justify-content:center}
+.friend{background:#fff4ee;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;color:#3b4250}
+/* question screen */
+.q{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#b8bfd0}
+.qtop b{color:#fff;font-size:14px}
+.who{display:flex;align-items:center;gap:10px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px var(--sans);color:#0b0f1c}
+.dots{display:flex;gap:5px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#2a3150;display:block}
+.dots i.on{background:#ff5a36}
+.dots i.done{background:#8b93ad}
+.timer{height:6px;border-radius:3px;background:#222a44;margin:12px 0 14px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:#36c28a;transform-origin:left;border-radius:3px}
+.timer i.low{background:#ff5a36}
+.qtext{font-size:clamp(19px,2.6vw,23px);line-height:1.3;font-weight:700;margin:0 0 14px;color:#fff;letter-spacing:-.005em}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:54px;padding:12px 14px;border-radius:12px;border:1.5px solid #2f3756;background:#141a2e;color:#eef0f5;font:500 15.5px/1.4 var(--sans);cursor:pointer;touch-action:manipulation}
+.opt:hover:not(:disabled){border-color:#ff8a3d}
+.opt kbd{flex:none;font:700 12px var(--sans);width:22px;height:22px;border-radius:6px;background:#242c48;color:#b8bfd0;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.opt:disabled{cursor:default}
+.opt.s3{border-color:#36c28a;background:#11301f}
+.opt.s2{border-color:#4aa3c7}
+.opt.s1{border-color:#b08a2e}
+.opt.s0{border-color:#ff5a36;background:#3a1610}
+.opt.dim{opacity:.45}
+.opt .tag{margin-left:auto;flex:none;font:700 11px var(--sans);padding:3px 7px;border-radius:999px;align-self:center;white-space:nowrap}
+.fb{margin-top:12px;background:#fff;color:#141824;border-radius:14px;padding:14px 16px}
+.fb h3{margin:0 0 4px;font-size:17px}
+.fb p{margin:0;color:#3b4250;font-size:14.5px;line-height:1.45}
+.fb .go{margin-top:12px}
+.t3{color:#137a4f}.t2{color:#1d6f91}.t1{color:#8a6412}.t0{color:#c2361a}
+.bg3{background:#d6f5e6;color:#0e5c3a}.bg2{background:#d9eef7;color:#14536d}.bg1{background:#f6ebcc;color:#6b4c0c}.bg0{background:#fde0d8;color:#a12a12}
+/* result */
+.res{max-width:560px}
+.res .big{display:flex;align-items:baseline;gap:10px;margin:2px 0 2px}
+.res .big b{font-size:64px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#d6401c}
+.res .big span{font-size:15px;color:#5f6773}
+.res .verdict{font-size:21px;font-weight:800;margin:0 0 4px}
+.res .lvl{font-size:15px;margin:0 0 12px;color:#3b4250}
+.res .lvl b{color:#141824}
+.pkt{border-top:1px solid #e6e0d6;margin:0 0 10px}
+.pkt div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f0ebe3;font-size:14px}
+.pkt div em{font-style:normal;font:700 12px var(--sans);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.tip{background:#f6f3ee;border-radius:10px;padding:10px 12px;font-size:14px;color:#3b4250;margin:0 0 4px}
+.tip b{color:#141824}
+.stamp{display:flex;justify-content:space-between;font-size:12px;color:#8a8478;margin:10px 0 0}
+.explain{max-width:700px;margin:40px auto 0;font-family:var(--sans)}
+.explain h2{font-size:22px;margin:0 0 8px}
+.explain p{color:var(--text);margin:0 0 14px}
+.explain .rules{padding-left:1.2em;margin:0 0 14px;color:var(--text)}
+.explain .rules li{margin:4px 0}
+.cta{margin:24px 0 0;padding:22px;border:1.5px solid var(--accent);border-radius:16px}
+.cta h2{font-size:20px;margin:0 0 6px}
+.cta p{margin:0 0 14px;font-size:16px}
+.cta .btn{margin:0 8px 8px 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+.keys{color:var(--muted);font-size:14px;margin:8px 0 0;text-align:center}
+@media (max-width:640px){
+  .game-head{padding:18px 0 10px}
+  .game-head p{font-size:15px}
+  .stage{padding:12px;border-radius:14px;min-height:calc(100svh - 190px)}
+  .card{padding:16px}
+  .opt{font-size:15px;padding:11px 12px}
+  .res .big b{font-size:56px}
+  .keys{display:none}
+  .foot{margin-top:56px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav">
+      <a href="../index.html#issues">Issues</a>
+      <a href="../tools/index.html">Tools</a>
+      <a class="hide-sm" href="../index.html#guides">Guides</a>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="game-head">
+    <div>
+      <p class="kicker" style="margin:0 0 6px"><a href="../index.html">LavaMoon</a> · <span data-t="kicker">Game</span></p>
+      <h1 data-t="h1">Offer Odds</h1>
+      <p data-t="dek">A big-tech interview loop in two minutes. Eight timed questions, five interviewers, one hiring committee. Would you get the offer?</p>
+    </div>
+    <button class="lang" id="lang" type="button">中文</button>
+  </div>
+
+  <section class="game" id="game" aria-label="Offer Odds game">
+    <div class="stage" id="stage"></div>
+    <p class="keys" data-t="keys">Keyboard: press 1 to 4 to answer, Enter to go on.</p>
+  </section>
+
+  <section class="explain">
+    <h2 data-t="howH">How it's scored</h2>
+    <ul class="rules">
+      <li data-t="r1">Each question has one strong answer, one that's fine, one that's weak and one red flag. You get 20 seconds.</li>
+      <li data-t="r2">A strong answer in under 7 seconds earns a small bonus. Running out of time counts as freezing up.</li>
+      <li data-t="r3">Each interviewer writes Strong hire, Hire, Lean no or No hire. Any red flag caps that interviewer at Lean no.</li>
+      <li data-t="r4">The committee turns the four interview scores into your offer odds, and every No hire cuts them sharply. The offer call decides how much you negotiate, and a red flag there can lose the offer.</li>
+      <li data-t="r5">Every game draws new questions. A shared link replays the same loop so friends can compare.</li>
+    </ul>
+    <p data-t="why">The questions are written from what real loops at large North American tech companies test, not copied from any company. The scoring is a game, but the coaching notes are the same advice we'd give a friend.</p>
+    <div class="cta">
+      <h2 data-t="ctaH">Preparing for the system design round?</h2>
+      <p data-t="ctaP">The playbook works through ten ML and LLM system design problems with real GPU math, a scoring rubric and the manager round.</p>
+      <a class="btn" href="../tools/system-design-playbook.html" data-t="ctaA">See the interview playbook</a>
+      <a class="btn ghost" href="peak-hour.html" data-t="ctaB">Play Peak Hour</a>
+    </div>
+    <aside class="subscribe">
+      <h2 data-t="subH">Get one issue every Monday</h2>
+      <p data-t="subP">LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.</p>
+      <a class="btn" href="https://lavamoon.substack.com/subscribe" data-t="subA">Subscribe free on Substack</a>
+    </aside>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../tools/index.html">Tools</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+// ===== QUESTION BANK =====
+// Each question: [question en, question zh, [[score, answer en, answer zh] x4], tip en, tip zh]
+// Scores: 3 strong, 2 fine, 1 weak, 0 red flag. All written for this game.
+const BANK = {
+screen: [
+ ["Why are you looking to leave your current job?", "你为什么想离开现在的公司？", [
+  [3, "I took our platform from scratch to stable. I want a bigger scope, and this role has it.", "我把平台从零做到了稳定，现在想要更大的范围，这个岗位正好有。"],
+  [2, "I've been there four years and I'm ready for a change. Your company is growing fast, and I'd like to grow with it.", "我在那边四年了，想换个环境。你们增长很快，我想跟着一起成长。"],
+  [1, "Honestly, mostly for the money.", "说实话，主要是为了钱。"],
+  [0, "My manager is terrible and the team is a mess.", "我老板太差了，团队一团糟。"]],
+  "Say what you're moving toward and tie it to this role. Never trash your current employer.", "讲你想去哪里、跟这个岗位怎么对上。永远别说现东家坏话。"],
+ ["What salary are you expecting?", "你的期望薪资是多少？", [
+  [3, "I'd like to understand the level and the full package first. What range is budgeted for this role?", "我想先了解级别和整体包，这个岗位预算的范围是多少？"],
+  [2, "Something competitive for this level in the market.", "符合市场上这个级别的水平就行。"],
+  [1, "Whatever you think is fair is fine with me.", "你们觉得合适就行。"],
+  [0, "I won't go any further until you tell me the top of the band. I've been burned before and don't want to waste anyone's time.", "你不先告诉我薪资上限，我就不往下聊了。以前被坑过，不想浪费双方时间。"]],
+  "Ask for their range before you name a number. In Washington, California and New York, job posts must list a pay range anyway.", "先问对方的范围，再报数。华州、加州、纽约的招聘启事本来就必须写薪资范围。"],
+ ["Tell me about yourself.", "先介绍一下你自己吧。", [
+  [3, "A one-minute story: my current role, one result with a number, and why this role is my next step.", "一分钟讲完：现在做什么，一个带数字的成果，为什么这个岗位是下一步。"],
+  [2, "Walk through my resume job by job from my first internship, so they see the whole path and nothing gets missed.", "从第一份实习开始按简历一份份讲，让对方看到完整经历，什么都不漏。"],
+  [1, "Talk about my hobbies and where I grew up.", "聊爱好和在哪长大。"],
+  [0, "Say 'it's all on my resume' and wait.", "说「简历上都有」，然后等对方开口。"]],
+  "About a minute: where you are now, one proof point, why here.", "一分钟左右：现在在哪、一个证明、为什么来这里。"],
+ ["Are you interviewing anywhere else?", "你还在面别的公司吗？", [
+  [3, "Yes, two companies are in later rounds, but this role is my first choice. What's your timeline?", "在，两家到了后面几轮，但这里是我的首选。你们时间线怎样？"],
+  [2, "A few conversations, nothing serious yet.", "聊了几家，还没到很深。"],
+  [1, "No, only here.", "没有，只面你们。"],
+  [0, "Mention an offer from another company that doesn't exist yet. It creates urgency, and they'll move faster to lock me in.", "提一个其实还不存在的别家 offer，制造紧迫感，让他们赶紧推进来锁定我。"]],
+  "Be honest and use it to ask about their timeline. Made-up offers get checked and can cost you the real one.", "照实说，顺势问对方时间线。编出来的 offer 会被核实，可能把真 offer 弄丢。"],
+ ["Why do you want to work here?", "为什么想来我们公司？", [
+  [3, "Name one product decision I admire, and how my experience maps to a problem this team has.", "说出一个我欣赏的产品决定，以及我的经验怎么对上这个团队的问题。"],
+  [2, "You're a leader in the industry, your culture is known for being great, and I've always wanted to work at your scale.", "你们是行业领先者，文化口碑很好，我一直想去你们这种规模的公司。"],
+  [1, "A friend works here and says the pay is good.", "我朋友在这，说钱给得不错。"],
+  [0, "I don't know much about you yet. I applied to a lot of places.", "我还不太了解你们，投了很多家。"]],
+  "One specific thing about their product, plus how you'd help, beats general praise.", "说一件具体的产品细节，加上你能怎么帮忙，比泛泛夸奖强得多。"],
+ ["If we make an offer, when could you start?", "如果给你 offer，多久能入职？", [
+  [3, "About three weeks after I sign, so I can hand off my work properly.", "签约后大约三周，好把手上的工作交接好。"],
+  [2, "Two weeks after the offer.", "拿到 offer 两周后。"],
+  [1, "Not sure yet, maybe a few months.", "还不确定，可能要几个月。"],
+  [0, "Tomorrow if you want. I can just stop showing up at my current job; they'll figure it out.", "你们要的话明天就行，现在的工作直接不去了，他们自己会想办法。"]],
+  "Two to four weeks with a clean handoff tells them you'll treat them well too.", "两到四周、好好交接，说明你以后也会这样对他们。"]
+],
+coding: [
+ ["You get a coding problem and think you see the answer. What do you do first?", "拿到一道编程题，你觉得自己会了。第一步做什么？", [
+  [3, "Repeat the problem back, ask about input size and edge cases, then outline my approach before coding.", "复述题目，问输入规模和边界情况，先讲思路再写代码。"],
+  [2, "Start typing right away, since time is short, and narrate every line so they can follow my thinking.", "时间紧，直接开写，每一行都边写边讲，让对方跟上我的思路。"],
+  [1, "Code quietly and explain everything at the end.", "安静写完，最后一起解释。"],
+  [0, "Say it's too easy and ask for a harder one.", "说这题太简单，要一道难的。"]],
+  "Clarify first. Interviewers score your process, and two minutes of questions save ten minutes of rewriting.", "先澄清。面试官打的是过程分，两分钟提问能省十分钟重写。"],
+ ["Do any two numbers in a list of 10 million add up to a target? Your first idea?", "一千万个数里，有没有两个加起来等于目标值？你的第一个思路？", [
+  [3, "One pass with a hash set: for each number, check if target minus it is already in the set. O(n) time.", "哈希集合扫一遍：每个数检查「目标减它」在不在集合里。O(n) 时间。"],
+  [2, "Sort the list, then move two pointers in from both ends until they meet or hit the target. O(n log n) time.", "先排序，再从两头用双指针往中间走，直到相遇或找到目标值。O(n log n) 时间。"],
+  [1, "Check every pair with two nested loops.", "两层循环检查所有组合。"],
+  [0, "Say there's no way to beat checking every pair.", "说不可能比检查所有组合更快。"]],
+  "The hash set is O(n) time and O(n) memory. Mention the sort version if memory is tight; naming the trade-off scores points.", "哈希集合是 O(n) 时间、O(n) 内存。内存紧就提排序方案，讲出取舍本身就加分。"],
+ ["Your code passes the example, and the interviewer asks 'are you sure?' Now what?", "代码跑过了样例，面试官问「你确定吗？」接下来？", [
+  [3, "Walk through edge cases out loud: empty input, one item, duplicates, very large values.", "出声过一遍边界：空输入、一个元素、重复值、特别大的值。"],
+  [2, "Re-read my code slowly from the top, line by line, checking each variable name and every loop condition.", "从头一行行慢慢重读代码，检查每个变量名和每个循环条件。"],
+  [1, "Say yes, I'm sure.", "说确定。"],
+  [0, "Change things at random until they look happy.", "随便改几处，直到对方看起来满意。"]],
+  "That question usually means there's a bug. Finding your own bug out loud counts in your favor.", "这句话通常意味着有 bug。自己出声找到 bug 是加分项。"],
+ ["You've been stuck for two minutes. Best move?", "你卡住两分钟了。最好的做法？", [
+  [3, "Say what I've tried, write a brute-force version first, then improve it.", "说出试过什么，先写暴力解，再优化。"],
+  [2, "Ask the interviewer for a hint.", "请面试官给个提示。"],
+  [1, "Keep thinking in silence.", "继续默默想。"],
+  [0, "Tell them that at work I'd just ask an AI tool, so this isn't a realistic test, and stop there.", "跟对方说平时工作这种题直接问 AI，所以这不算真实测试，然后停下。"]],
+  "A working brute force plus a plan to improve beats a blank screen. A hint is fine once they've heard your thinking.", "能跑的暴力解加优化计划，好过一片空白。讲清思路之后再要提示没问题。"],
+ ["Build an LRU cache with O(1) get and put. Which structure?", "实现一个 get 和 put 都是 O(1) 的 LRU 缓存，用什么结构？", [
+  [3, "A hash map pointing into a doubly linked list: move to the front on access, evict from the tail.", "哈希表指向双向链表的节点：访问就移到表头，从表尾淘汰。"],
+  [2, "A hash map plus a last-used timestamp on every key. When the cache is full, scan all keys to find the oldest and evict it.", "哈希表加每个 key 的最近使用时间戳，缓存满了就扫描所有 key，找到最旧的淘汰。"],
+  [1, "An array sorted by last-used time.", "按最近使用时间排序的数组。"],
+  [0, "Just a hash map. It's already O(1).", "只用哈希表，本来就是 O(1)。"]],
+  "The hash map gives lookup, the linked list gives order. Each alone fails one of the two O(1) needs.", "哈希表负责查找，链表负责顺序。只用其中一个，总有一个操作做不到 O(1)。"],
+ ["You finish with five minutes left. What do you say?", "写完了，还剩五分钟。你说什么？", [
+  [3, "State the time and space complexity, then dry-run one test case through the code.", "说出时间和空间复杂度，再拿一个用例在代码里走一遍。"],
+  [2, "Ask whether they'd like me to optimize anything, or whether there's a harder follow-up they want to try.", "问对方要不要再优化，或者有没有更难的进阶版本想试试。"],
+  [1, "Say I'm done and wait.", "说写完了，然后等着。"],
+  [0, "Ask whether I passed.", "问自己过没过。"]],
+  "Complexity plus one dry run shows you check your own work.", "复杂度加一次手动走查，说明你会自己检查。"],
+ ["Mid-problem, the interviewer suggests a different approach from yours.", "做到一半，面试官提了个跟你不同的思路。", [
+  [3, "Ask what they see in it, compare both in a sentence, then pick one and say why.", "问对方看中什么，一句话对比两种，选一个并说明理由。"],
+  [2, "Drop mine and switch to theirs right away. They know the answer they're looking for, so it's the safest move.", "立刻放弃自己的，换成对方的思路。他们知道想要什么答案，这样最稳。"],
+  [1, "Keep going with mine without responding.", "不回应，继续写自己的。"],
+  [0, "Tell them their approach is wrong.", "告诉对方他的思路不对。"]],
+  "They're testing how you work together. Weigh it out loud; switching blindly and ignoring it both lose points.", "这是在考协作。出声权衡；盲目换和直接无视都会扣分。"]
+],
+people: [
+ ["A strong engineer on your team has missed three deadlines in a row. First step?", "团队里一个很强的工程师连续三次没按时交付。第一步？", [
+  [3, "A private 1:1: ask what's going on, then agree on a clear plan and a check-in date.", "私下一对一：问发生了什么，再一起定清楚的计划和下次检查的日期。"],
+  [2, "Quietly move their work to other people for now so the project stays on track, and bring it up at their next review.", "先悄悄把他的活分给别人，保证项目进度，等下次绩效评估再说。"],
+  [1, "Wait and see if it fixes itself.", "等等看会不会自己好。"],
+  [0, "Call it out in standup so it doesn't spread.", "在站会上点名，免得别人效仿。"]],
+  "Private, curious and specific. Find the cause before you treat the symptom.", "私下、好奇、具体。先找原因，再处理表象。"],
+ ["Two senior engineers disagree hard on an architecture choice, and the team is stuck.", "两个资深工程师在架构选择上争得很凶，团队卡住了。", [
+  [3, "Have each write a one-page proposal with trade-offs, set a decision date, and name who decides.", "让两人各写一页方案和取舍，定一个决策日期，并明确谁拍板。"],
+  [2, "Read both designs and make the call myself. The team needs to move, and a fast decision beats a perfect one.", "看完两个方案我自己拍板。团队要往前走，快决定好过完美决定。"],
+  [1, "Let them keep arguing until one gives in.", "让他们继续吵，直到一方让步。"],
+  [0, "Tell them to build both and see which wins.", "让他们两个方案都做，看谁赢。"]],
+  "A clear decision process ends the fight and keeps both people on board.", "清楚的决策流程能结束争论，也让两个人都留在船上。"],
+ ["Other teams keep pulling your team into urgent requests.", "别的团队总是把你的人拉去做紧急需求。", [
+  [3, "Track the requests for two weeks, show leadership the cost, and set up a weekly intake slot.", "记录两周的需求，把代价给上级看，再设一个每周固定的接单时段。"],
+  [2, "Tell the team to say no to anything that isn't on our roadmap, and send the other teams a note explaining why.", "让团队拒绝所有不在路线图上的事，再给其他团队发一封邮件说明原因。"],
+  [1, "Take all the requests myself so the team can focus.", "所有需求我自己接，让团队专心。"],
+  [0, "Let the roadmap quietly slip and tell no one.", "让路线图悄悄延期，谁也不说。"]],
+  "Show the data, then build a process. Managers protect focus with numbers.", "先拿数据，再建流程。经理靠数字保护团队的专注。"],
+ ["You have to cut one of three projects this quarter.", "这个季度三个项目必须砍掉一个。", [
+  [3, "Rank by impact and cost, cut the lowest, and explain why to the team and the stakeholders.", "按影响和成本排序，砍掉最低的，并向团队和相关方解释原因。"],
+  [2, "Write up all three projects and ask my director to decide, since cutting one affects other teams too.", "把三个项目整理好交给上级决定，毕竟砍项目会影响别的团队。"],
+  [1, "Keep all three and ask the team to work weekends.", "三个都保，让团队周末加班。"],
+  [0, "Cut the one my least favorite stakeholder asked for.", "砍掉我最不喜欢的那个人要的项目。"]],
+  "Saying no clearly, with reasons, is a core manager skill.", "有理由地清楚说不，是经理的核心能力。"],
+ ["A new hire is quiet and two weeks in. How do you onboard them?", "新人入职两周，比较安静。你怎么带？", [
+  [3, "A small real task to ship in week one, a buddy, and a 30-60-90 day plan we write together.", "第一周交付一个真实的小任务，配一个搭档，一起写 30-60-90 天计划。"],
+  [2, "Send them the docs and the wiki.", "把文档和 wiki 发给他。"],
+  [1, "Let them sit in on meetings for a month.", "让他先旁听一个月会议。"],
+  [0, "Put them on the on-call rotation right away. Nothing teaches a system faster than a page at 3 a.m.", "马上排进值班。没有什么比凌晨三点被叫醒更能快速学会一个系统。"]],
+  "An early small win builds confidence and shows you what they need.", "早期的小胜利能建立信心，也让你看清他需要什么。"],
+ ["Your top performer asks for a promotion, but they're not there yet.", "你的明星员工要求晋升，但他还不够格。", [
+  [3, "Be honest about the gap, show next-level expectations with examples, and agree on a plan with dates.", "坦诚说出差距，用例子讲清下一级的要求，一起定带日期的计划。"],
+  [2, "Say I'll push for it next cycle.", "说下一轮我会帮你争取。"],
+  [1, "Change the subject.", "转移话题。"],
+  [0, "Promise it this cycle to keep them happy and on the team, and work out the details with HR later.", "为了让他开心留下，先承诺这一轮就升，细节之后再跟 HR 商量。"]],
+  "A clear gap plus a plan keeps good people. Promises you can't keep lose them.", "讲清差距加计划能留住好人；做不到的承诺会把人送走。"],
+ ["You're promoted to manage the team you were tech lead on. A former peer resents it.", "你从 TL 升成了这个团队的经理，以前的同事心里不服。", [
+  [3, "Meet 1:1, name the change directly, ask about their career goals, and give them real ownership.", "一对一，直接说开这个变化，问他的职业目标，并给他真正负责的东西。"],
+  [2, "Give them a few months of space and hope it settles. Pushing too early could make the resentment worse.", "先给他几个月的空间，希望慢慢好。太早去碰可能更糟。"],
+  [1, "Leave them out of planning for a while.", "先不让他参与规划。"],
+  [0, "Remind them that I'm the boss now.", "提醒他现在我是老板。"]],
+  "Name it early, and give them something that matters to them.", "早点说开，并给他一件他在乎的事。"]
+],
+design: [
+ ["Design a URL shortener. What do you do in the first five minutes?", "设计一个短链接服务。前五分钟你做什么？", [
+  [3, "Ask about scale, read-to-write ratio and requirements, then sketch the API and the data model.", "问规模、读写比和需求，然后画出接口和数据模型。"],
+  [2, "Draw the main boxes first: a load balancer, a fleet of app servers, a cache and a database, then fill in the details.", "先画主要的框：负载均衡、一组应用服务器、缓存和数据库，再补细节。"],
+  [1, "Pick the database first.", "先选数据库。"],
+  [0, "Ask them which design they want me to draw.", "问对方想让我画哪种设计。"]],
+  "Requirements and numbers first. Every later choice should point back to them.", "先需求、先数字，后面每个选择都要能回到它们。"],
+ ["After launch, your chatbot's p95 latency doubled. What do you check first?", "上线后聊天机器人的 p95 延迟翻倍了。先查什么？", [
+  [3, "Queue depth, batch size, GPU utilization, and whether traffic or prompt length changed.", "看队列深度、批大小、GPU 利用率，以及流量或提示词长度有没有变。"],
+  [2, "Add more GPUs right away. Latency is what users feel, so fix it first and find the cause once things are stable.", "马上加 GPU。延迟直接影响用户，先止血，稳定后再找原因。"],
+  [1, "Switch to a smaller model.", "换个小模型。"],
+  [0, "Restart everything and see what happens.", "全部重启看看。"]],
+  "Measure before you spend. Longer prompts or a full queue can double latency with no bug at all.", "先测量再花钱。提示词变长或队列满了，没有 bug 延迟也能翻倍。"],
+ ["Your LLM gets 50,000 requests a second at peak and 5,000 at night. How do you control cost?", "你的大模型高峰每秒 5 万请求、夜里 5 千。怎么控制成本？", [
+  [3, "Autoscale on queue depth with warm headroom, batch requests, and send easy ones to a smaller model.", "按队列深度自动扩缩、留预热余量，请求做批处理，简单请求走小模型。"],
+  [2, "Size the fleet for peak traffic all day, so nothing is ever dropped and nobody gets paged about scaling.", "全天按峰值配机器，保证一个请求都不丢，也没人需要半夜处理扩容。"],
+  [1, "Cache every response forever.", "所有回复永久缓存。"],
+  [0, "Turn the service off at night.", "夜里直接关服务。"]],
+  "Scale with demand and batch to keep GPUs busy. Keep warm headroom, because new replicas take minutes to start.", "跟着需求扩缩，批处理让 GPU 忙起来。新副本要几分钟才能起来，所以要留预热余量。"],
+ ["Design a news feed. Fan-out on write, or on read?", "设计信息流。写时扩散还是读时扩散？", [
+  [3, "Both: fan-out on write for most accounts, fan-out on read for accounts with millions of followers.", "混合：大多数账号写时扩散，百万粉丝的大号读时扩散。"],
+  [2, "Fan-out on write: push each new post into every follower's feed when it's created, so reading a feed is one fast lookup.", "写时扩散：每发一条就推到所有粉丝的信息流里，读的时候查一次就好。"],
+  [1, "Fan-out on read, so writes are cheap.", "读时扩散，写得便宜。"],
+  [0, "One big table, sorted by time on every request.", "所有内容一张大表，每次请求都按时间排序。"]],
+  "Celebrity accounts break pure fan-out on write. Naming the hybrid shows you've seen it in practice.", "大号会把纯写时扩散压垮。讲出混合方案，说明你见过真实情况。"],
+ ["The interviewer asks: what if this database goes down?", "面试官问：这个数据库挂了怎么办？", [
+  [3, "Replicas in another zone and automatic failover, and say how much data we could lose and how long we'd be down.", "跨可用区副本加自动切换，并说清最多丢多少数据、停多久。"],
+  [2, "We back up every night to another region and keep 30 days of copies, so we can restore anything we need.", "每晚备份到另一个区域，保留 30 天的副本，需要什么都能恢复。"],
+  [1, "We'd page on-call and restore by hand.", "通知值班的人手动恢复。"],
+  [0, "Cloud databases don't really go down.", "云数据库基本不会挂。"]],
+  "Talk in terms of how much data you could lose and how long you'd be down, then design to that target.", "用「能丢多少数据、能停多久」来讲，再按这个目标设计。"],
+ ["Training on 512 GPUs, a node fails every few hours. What do you add?", "用 512 张 GPU 训练，每隔几小时就坏一个节点。你加什么？", [
+  [3, "Frequent async checkpoints, automatic restart from the last one, and health checks that pull bad nodes out.", "高频异步存档，自动从最近存档重启，再加健康检查把坏节点踢出去。"],
+  [2, "Save a checkpoint once a day.", "每天存一次档。"],
+  [1, "Buy higher-end GPUs with better reliability numbers, and ask the cloud provider for credit every time one fails.", "买可靠性更高的高端 GPU，每次坏了都找云厂商要补偿。"],
+  [0, "Restart the run from scratch each time.", "每次都从头重跑。"]],
+  "At this scale failures are normal. Save often, restart on your own, and keep bad nodes out.", "这个规模下故障是常态。勤存档、自动重启、隔离坏节点。"],
+ ["Halfway in, you realize your design won't reach the scale they asked for.", "画到一半，你发现设计撑不住对方要的规模。", [
+  [3, "Say so, find the bottleneck, and change that part, for example with sharding or a cache.", "直接说出来，找到瓶颈，改那一块，比如分片或加缓存。"],
+  [2, "Finish the design and mention it at the end.", "先画完，最后再提。"],
+  [1, "Hope they don't notice.", "希望对方没注意到。"],
+  [0, "Argue that their number is unrealistic. Almost no company has that much traffic, so it's probably a trick question.", "争辩说他们的数字不现实，几乎没有公司有这么大流量，多半是陷阱题。"]],
+  "Catching your own flaw and fixing it scores better than a design that only looks perfect.", "自己发现问题并修好，比一个看起来完美的设计更加分。"],
+ ["Design rate limiting for a public API.", "给公开 API 设计限流。", [
+  [3, "A token bucket per API key, counters in a shared store, and clear 429 responses that say when to retry.", "每个 API key 一个令牌桶，计数放在共享存储里，返回清楚的 429 并告诉对方何时重试。"],
+  [2, "Each server counts requests per key per minute in its own memory and rejects anything over the limit. Simple and fast.", "每台服务器在自己内存里按 key 按分钟计数，超了就拒绝。简单又快。"],
+  [1, "Block any IP that sends more than 10 requests.", "超过 10 次请求的 IP 一律封掉。"],
+  [0, "Trust clients to behave.", "相信客户端会自觉。"]],
+  "Limits must be shared across servers, and clients need to know when to retry.", "限流计数要在服务器之间共享，客户端也要知道何时重试。"]
+],
+behavioral: [
+ ["Tell me about a time you failed.", "讲一次你失败的经历。", [
+  [3, "A real failure I caused, what it cost, what I changed afterward, and how I know it worked.", "一次我自己造成的真实失败，代价多大，之后改了什么，怎么知道改有效。"],
+  [2, "A project that failed because another team missed their deadline, how it hurt us, and what I learned about dependencies.", "一个因为别的团队延期而失败的项目，对我们的影响，以及我学到的依赖管理。"],
+  [1, "Say that I sometimes work too hard.", "说我有时候太拼了。"],
+  [0, "Say I can't think of a time I failed.", "说想不起来有失败过。"]],
+  "Own it, give the cost, show the change. 'I work too hard' reads as dodging.", "承认、讲代价、讲改变。「我太拼了」听起来像在回避。"],
+ ["Tell me about a conflict with a coworker.", "讲一次和同事的冲突。", [
+  [3, "What we disagreed on, how I listened and used data to settle it, and how we work together now.", "我们在什么上有分歧，我怎么倾听、用数据解决，现在怎么合作。"],
+  [2, "Explain clearly why my approach was right, what the data showed, and how the project went once they came around.", "讲清楚为什么我的方案对、数据怎么说，以及他同意后项目结果如何。"],
+  [1, "Say I get along with everyone.", "说我跟谁都处得来。"],
+  [0, "How I went to their manager to get them moved off the team.", "我怎么找他老板把他调走。"]],
+  "Show you can disagree and still work well together. The relationship counts as much as the result.", "要体现你能有分歧、还能合作好。关系和结果一样重要。"],
+ ["Your answer is running long. You're four minutes in.", "你的回答讲太久了，已经四分钟。", [
+  [3, "Wrap up with the result in one sentence and ask if they want more on any part.", "用一句话讲结果收尾，问对方想深入哪部分。"],
+  [2, "Speed up and get through the rest quickly, since the ending is the most important part of any story.", "加快语速把剩下的讲完，结尾才是故事最重要的部分。"],
+  [1, "Keep going. The details matter.", "继续讲，细节很重要。"],
+  [0, "Start a second story.", "再开一个新故事。"]],
+  "Aim for about two minutes a story. They'll ask follow-ups for what they want.", "每个故事两分钟左右，对方想听什么自然会追问。"],
+ ["What's the biggest impact you've had?", "你做过影响最大的事是什么？", [
+  [3, "One project, my exact part, and a number: cut serving cost 40%, about $2M a year.", "一个项目、我具体负责的部分、一个数字：推理成本降 40%，一年省约 200 万美元。"],
+  [2, "The project our team shipped, saying 'we' throughout, because nothing big is ever done by one person.", "讲团队做成的项目，全程说「我们」，因为大事从来不是一个人做成的。"],
+  [1, "List five projects quickly.", "快速列出五个项目。"],
+  [0, "Take credit for the whole team's work.", "把整个团队的功劳都算在自己头上。"]],
+  "Say 'I' for your part and give a number. They can't hire 'we'.", "讲自己的部分用「我」，并给数字。公司招的是你，不是「我们」。"],
+ ["Tell me about a time you disagreed with your manager.", "讲一次你和老板意见不同的经历。", [
+  [3, "I raised it with data. We still disagreed, so I committed to their call and tracked whether it worked.", "我拿数据提出来，还是有分歧，我就按他的决定执行，并跟踪结果。"],
+  [2, "I convinced them I was right.", "我说服了他，我是对的。"],
+  [1, "I've never disagreed with a manager.", "我从没跟老板有过分歧。"],
+  [0, "I went straight to their boss without telling them, because the decision was too important to wait on.", "我没告诉他就直接找了他的上级，因为这个决定太重要，等不起。"]],
+  "Disagree with data, then commit. Show you can do both.", "有数据地反对，然后全力执行。两样都要体现。"],
+ ["Do you have any questions for me?", "你有什么问题想问我吗？", [
+  [3, "What would make someone in this role successful after six months, and what's the team's biggest problem right now?", "这个岗位半年后怎样算成功？团队现在最大的难题是什么？"],
+  [2, "What's the culture like?", "团队文化怎么样？"],
+  [1, "No, I think you covered everything.", "没有，您都讲到了。"],
+  [0, "How soon could I transfer to another team?", "多久可以转去别的组？"]],
+  "Good questions show you're already thinking about doing the job well.", "好问题说明你已经在想怎么把这份工作做好。"],
+ ["Tell me about a time you had to learn something fast.", "讲一次你必须快速学会新东西的经历。", [
+  [3, "The gap, how I closed it in days with docs, an expert and a small prototype, and what I shipped.", "差距是什么，几天内怎么靠文档、请教专家、做小原型补上，最后交付了什么。"],
+  [2, "I took an online course over a few months.", "我花几个月上了网课。"],
+  [1, "I'm a fast learner in general.", "我学东西一向很快。"],
+  [0, "I stay away from areas I don't already know.", "不熟的领域我一般不碰。"]],
+  "Show a method and a result, not an adjective.", "讲方法和结果，而不是形容词。"],
+ ["Tell me about a decision you made without all the data.", "讲一次你在信息不全时做的决定。", [
+  [3, "What I knew, what I didn't, why waiting cost more, the call I made, and how I could undo it if wrong.", "知道什么、不知道什么、为什么等待代价更大、我怎么决定、错了怎么回退。"],
+  [2, "I waited until we had all the data. A wrong call would have been expensive, so two more months were worth it.", "我等到数据齐全才决定。决定错了代价很大，多等两个月值得。"],
+  [1, "I went with my gut.", "凭直觉。"],
+  [0, "I let someone else decide so it wouldn't be on me.", "我让别人来决定，免得责任在我。"]],
+  "Show you can move fast while limiting how wrong you can be.", "要体现你能快速决策，同时控制犯错的代价。"]
+],
+offer: [
+ ["The recruiter calls with an offer: 'We're excited! Can you accept today?'", "HR 打来电话：「恭喜！今天能接受吗？」", [
+  [3, "Thank them, say I'm excited, and ask for the details in writing and a few days to review.", "道谢，表达很期待，请对方发书面细节，并要几天时间看。"],
+  [2, "Accept on the spot.", "当场接受。"],
+  [1, "Say I'll think about it, then go quiet for two weeks.", "说考虑一下，然后两周没回音。"],
+  [0, "Say another company offered 50% more, even though none did. They'll match it and I'll start higher.", "谎称别家给多 50%，他们会跟价，我起薪就更高。"]],
+  "Excited plus a few days to review is normal. Lying about other offers can get this one pulled.", "表达期待加要几天时间很正常。谎报别家 offer 可能让这个 offer 被收回。"],
+ ["The offer is lower than you hoped. Your move?", "offer 比预期低。你怎么做？", [
+  [3, "Thank them, give my number with a reason, and ask what they can do on stock or a signing bonus.", "道谢，说出期望数字和理由，问股票或签字费能不能调。"],
+  [2, "Ask for 10% more base salary, since every future raise and bonus is calculated from base.", "要求底薪加 10%，因为以后的涨薪和奖金都按底薪算。"],
+  [1, "Accept it. Negotiating feels rude.", "接受，谈薪感觉不礼貌。"],
+  [0, "Tell them the offer is insulting.", "说这个 offer 是在侮辱人。"]],
+  "Base salary is often the hardest number to move. Stock and signing bonus usually have more room.", "底薪往往最难动，股票和签字费通常空间更大。"],
+ ["They offer you one level below the one you interviewed for.", "给你的级别比面试的级别低一级。", [
+  [3, "Ask which parts of the loop showed the gap, and for a clear path to move up in the first year, in writing.", "问是哪几轮体现了差距，并要一个第一年内升回来的明确路径，写进书面。"],
+  [2, "Accept and plan to get promoted fast.", "接受，打算尽快升上去。"],
+  [1, "Decline right away.", "当场拒绝。"],
+  [0, "Ask the hiring manager to go back to the interviewers and get their written feedback changed before it's final.", "请招聘经理去找面试官，在反馈定稿前把书面评价改掉。"]],
+  "Your level sets your pay for years. Understand the gap before you sign.", "级别决定你未来好几年的收入，签之前先弄清差距。"],
+ ["You have two offers: one pays more, the other has the better team and manager.", "手上两个 offer：一个钱多，一个团队和老板更好。", [
+  [3, "Ask the better-team company to close the gap, then decide with the team weighted higher.", "请团队更好的那家把差距补上，再以团队为重做决定。"],
+  [2, "Take the higher pay.", "选钱多的。"],
+  [1, "Pick the bigger brand name.", "选名气大的。"],
+  [0, "Accept both for now and decide later. Backing out before the start date is common, and nobody really minds.", "两个都先接下，之后再选。入职前反悔很常见，没人真在意。"]],
+  "Use one offer to improve the other, and never accept two.", "用一个 offer 去改善另一个，永远别同时接两个。"],
+ ["The offer has stock that vests over four years with a one-year cliff. What do you check?", "offer 里的股票四年归属、第一年才开始。你要看什么？", [
+  [3, "The grant value, how it's spread across the years, refreshers, and the unvested stock I'd leave behind.", "授予总值、每年怎么分布、有没有续发，以及离职会丢掉多少没归属的股票。"],
+  [2, "Just the total grant number in the offer letter. If it's bigger than what I have now, it's the better deal.", "只看 offer 信里的股票总数，比现在多就更划算。"],
+  [1, "Only the base salary matters.", "只看底薪。"],
+  [0, "Nothing. Stock is play money.", "什么都不看，股票就是虚的。"]],
+  "Compare pay year by year, and count the unvested stock you'd give up.", "按年比较收入，并算上你会放弃的未归属股票。"]
+]
+};
+
+// The loop: [round key for IC, round key for manager, questions in this round]
+const LOOP = [['screen', 'screen', 1], ['coding', 'people', 2], ['design', 'design', 2], ['behavioral', 'behavioral', 2], ['offer', 'offer', 1]];
+const QSEC = 20, FAST = 7;
+const COLORS = ['#ffb38a', '#9fd8ff', '#c8b6ff', '#9ee6c0', '#ffd77a'];
+
+// ===== LOGIC START (pure rules, no DOM) =====
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function pick(arr, n, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+function buildLoop(track, seed) {
+  const r = rng(seed * 2654435761 + (track === 'em' ? 97 : 13)), out = [];
+  LOOP.forEach(([ic, em, n], ri) => {
+    const key = track === 'em' ? em : ic;
+    pick(BANK[key].map((q, i) => i), n, r).forEach(qi => {
+      const order = pick([0, 1, 2, 3], 4, r);
+      out.push({round: ri, key, qi, order});
+    });
+  });
+  return out;
+}
+// answer: {score 0..3 or null for timeout, secs}
+function pointsOf(a) { if (a.score == null) return 0.5; return a.score + (a.score === 3 && a.secs <= FAST ? 0.25 : 0); }
+function verdictOf(avg, redFlag) {
+  let v = avg >= 2.75 ? 3 : avg >= 2.25 ? 2 : avg >= 1.5 ? 1 : 0;
+  if (redFlag) v = Math.min(v, 1);
+  return v; // 3 strong hire, 2 hire, 1 lean no, 0 no hire
+}
+function scoreLoop(qs, answers) {
+  const rounds = LOOP.map(() => ({pts: 0, n: 0, red: false, min: 4}));
+  qs.forEach((q, i) => {
+    const a = answers[i] || {score: null, secs: QSEC}, R = rounds[q.round], p = pointsOf(a);
+    R.pts += p; R.n++; if (a.score === 0) R.red = true; R.min = Math.min(R.min, p);
+  });
+  rounds.forEach(R => { R.avg = R.n ? R.pts / R.n : 0; R.v = verdictOf(R.avg, R.red); });
+  // hiring decision uses the four interviews; the offer call sets the package
+  const W = [0.6, 1, 1, 1];
+  let m = 0, w = 0;
+  for (let i = 0; i < 4; i++) { m += rounds[i].avg * W[i]; w += W[i]; }
+  m /= w;
+  const x = Math.max(0, Math.min(1, (m - 1.2) / 1.7));
+  let p = 2 + 95 * Math.pow(x, 1.25);
+  for (let i = 0; i < 4; i++) if (rounds[i].v === 0) p *= 0.7;
+  const off = rounds[4];
+  const pulled = off.red;
+  if (pulled) p *= 0.5;
+  p = Math.max(1, Math.min(97, Math.round(p)));
+  // level and package
+  let level;
+  if (p >= 85 && rounds[2].avg >= 2.75) level = 'up';
+  else if (p >= 50) level = 'at';
+  else if (p >= 30) level = 'down';
+  else level = 'none';
+  const bump = off.avg >= 2.75 ? 12 : off.avg >= 2 ? 5 : 0;
+  // weakest and strongest interview (ties go to the later round)
+  let weak = 0, strong = 0;
+  for (let i = 0; i < 5; i++) { if (rounds[i].avg <= rounds[weak].avg) weak = i; if (rounds[i].avg >= rounds[strong].avg) strong = i; }
+  const band = p >= 85 ? 4 : p >= 65 ? 3 : p >= 45 ? 2 : p >= 25 ? 1 : 0;
+  return {rounds, p, level, bump, pulled, weak, strong, band};
+}
+// ===== LOGIC END =====
+
+const TXT = {
+  en: {
+    kicker: 'Game', h1: 'Offer Odds',
+    dek: 'A big-tech interview loop in two minutes. Eight timed questions, five interviewers, one hiring committee. Would you get the offer?',
+    keys: 'Keyboard: press 1 to 4 to answer, Enter to go on.',
+    howH: "How it's scored",
+    r1: "Each question has one strong answer, one that's fine, one that's weak and one red flag. You get 20 seconds.",
+    r2: 'A strong answer in under 7 seconds earns a small bonus. Running out of time counts as freezing up.',
+    r3: 'Each interviewer writes Strong hire, Hire, Lean no or No hire. Any red flag caps that interviewer at Lean no.',
+    r4: 'The committee turns the four interview scores into your offer odds, and every No hire cuts them sharply. The offer call decides how much you negotiate, and a red flag there can lose the offer.',
+    r5: 'Every game draws new questions. A shared link replays the same loop so friends can compare.',
+    why: "The questions are written from what real loops at large North American tech companies test, not copied from any company. The scoring is a game, but the coaching notes are the same advice we'd give a friend.",
+    ctaH: 'Preparing for the system design round?', ctaP: 'The playbook works through ten ML and LLM system design problems with real GPU math, a scoring rubric and the manager round.',
+    ctaA: 'See the interview playbook', ctaB: 'Play Peak Hour',
+    subH: 'Get one issue every Monday', subP: 'LavaMoon is a weekly newsletter on how AI systems are trained, served, and paid for, for the engineers who build them and the people who budget for them.', subA: 'Subscribe free on Substack',
+    introH: 'Your onsite starts now', introP: 'Pick a track. Five interviewers, eight questions, 20 seconds each. Answer the way you would in the room.',
+    trackIC: 'Software engineer', trackICs: 'Coding round', trackEM: 'Engineering manager', trackEMs: 'People round instead of coding',
+    rounds: {screen: 'Recruiter screen', coding: 'Coding', people: 'People management', design: 'System design', behavioral: 'Behavioral', offer: 'Offer call'},
+    start: 'Start the loop', friend: (p) => `A friend got <b>${p}%</b> on this exact loop. Same questions. Can you beat it?`,
+    qOf: (i, n) => `Question ${i} of ${n}`, roundN: (i) => `Interviewer ${i}`,
+    fbH: ['Red flag', 'Weak', 'Fine', 'Strong'], fbFast: ' Quick, too.', timeout: 'Time ran out', timeoutP: 'You froze. In a real room, say your first thought out loud instead.',
+    best: 'Strongest answer:', next: 'Next question', toNext: (r) => `On to: ${r}`, seeResult: 'See the committee decision',
+    tags: ['Red flag', 'Weak', 'Fine', 'Strong'],
+    verdicts: ['No hire', 'Lean no', 'Hire', 'Strong hire'],
+    odds: 'chance of an offer',
+    bands: ['See you in 12 months', 'Likely a no', 'On the fence', 'Hire', 'Strong hire'],
+    bandP: [
+      'The committee passed. Most companies let you reapply after six to twelve months.',
+      "The committee leans no. One or two rounds sank it.",
+      'The committee wants one more interview before it decides.',
+      "The committee says yes, with a note or two to work on.",
+      "The committee didn't argue. This is the packet everyone hopes for.",
+    ],
+    level: {
+      ic: {up: 'Offer: <b>Staff Engineer</b>, one level above the one you applied for', at: 'Offer: <b>Senior Engineer</b>', down: 'Offer: <b>one level down</b>, mid-level engineer', none: 'No offer this time'},
+      em: {up: 'Offer: <b>Senior Engineering Manager</b>, one level above the one you applied for', at: 'Offer: <b>Engineering Manager</b>', down: 'Offer: <b>tech lead</b>, not a manager role yet', none: 'No offer this time'},
+    },
+    bump: (b) => b ? ` · Negotiation added <b>+${b}%</b>` : ' · You took the first number',
+    pulled: 'The offer was pulled after the negotiation call.',
+    strong: 'Strongest:', weak: 'Work on:',
+    advice: {
+      screen: 'Practice a one-minute intro: where you are now, one number, why this role.',
+      coding: 'Clarify, brute force, improve, test edge cases, and say it all out loud.',
+      people: 'Bring specific stories: the problem, the private talk, the plan and the result.',
+      design: 'Start with requirements and numbers, then name the trade-off behind every box.',
+      behavioral: 'Prepare six stories with a number in each, about two minutes apiece.',
+      offer: 'Ask for time, ask about stock and signing bonus, and never invent an offer.',
+    },
+    share: 'Share my result', again: 'New loop, new questions', playbook: 'Get ready for the design round →',
+    copied: 'Copied. Paste it anywhere.', copyFail: 'Copy this:',
+    shareText: (p, band, track, url) => `I got a ${p}% chance of an offer (${band}) on the ${track} loop in Offer Odds. Same questions, can you beat it? ${url}`,
+    trackName: {ic: 'engineer', em: 'manager'},
+    stamp: 'lavamoonai.com · Offer Odds',
+  },
+  zh: {
+    kicker: '小游戏', h1: 'Offer Odds：北美大厂面试模拟',
+    dek: '两分钟走完一轮大厂面试：8 道限时题、5 位面试官、1 个招聘委员会。你能拿到 offer 吗？',
+    keys: '键盘：按 1 到 4 作答，回车继续。',
+    howH: '怎么算分',
+    r1: '每道题有一个好答案、一个还行、一个偏弱、一个红旗。每题 20 秒。',
+    r2: '7 秒内答出好答案有小加分。超时算「卡壳」。',
+    r3: '每位面试官会写 Strong hire、Hire、Lean no 或 No hire。答出红旗的那一轮最高只能是 Lean no。',
+    r4: '委员会根据四轮面试的分数算出拿 offer 的概率，每一个 No hire 都会大幅拉低。谈 offer 那一轮决定你谈到多少，在那里出红旗可能丢掉 offer。',
+    r5: '每局随机抽题。分享出去的链接会重放同一套题，方便朋友比较。',
+    why: '题目参考北美大型科技公司真实面试考察的方向原创编写，没有照搬任何公司的题。分数是游戏，但每题的点评是我们真心会给朋友的建议。',
+    ctaH: '在准备系统设计面试？', ctaP: '面试手册（英文）拆解了十道机器学习和大模型系统设计题，带真实 GPU 计算、评分标准和经理面。',
+    ctaA: '看看面试手册', ctaB: '玩 Peak Hour',
+    subH: '每周一一期', subP: 'LavaMoon 是一份周刊（英文），讲 AI 系统怎么训练、怎么上线、钱怎么花，写给做系统的工程师和管预算的人。', subA: '在 Substack 免费订阅',
+    introH: '现场面试马上开始', introP: '先选赛道。5 位面试官、8 道题、每题 20 秒。就按你在面试现场会说的来选。',
+    trackIC: '软件工程师', trackICs: '有编程轮', trackEM: '工程经理', trackEMs: '带团队轮代替编程',
+    rounds: {screen: 'HR 初筛', coding: '编程', people: '团队管理', design: '系统设计', behavioral: '行为面', offer: '谈 offer'},
+    start: '开始面试', friend: (p) => `你朋友在这套题上拿到了 <b>${p}%</b>。题目完全一样，你能更高吗？`,
+    qOf: (i, n) => `第 ${i} 题 / 共 ${n} 题`, roundN: (i) => `第 ${i} 位面试官`,
+    fbH: ['红旗', '偏弱', '还行', '好答案'], fbFast: '而且很快。', timeout: '时间到了', timeoutP: '你卡住了。真实面试里，先把第一个想法说出来。',
+    best: '最好的答案：', next: '下一题', toNext: (r) => `下一轮：${r}`, seeResult: '看委员会的决定',
+    tags: ['红旗', '偏弱', '还行', '好答案'],
+    verdicts: ['No hire', 'Lean no', 'Hire', 'Strong hire'],
+    odds: '拿到 offer 的概率',
+    bands: ['冷冻期见', '大概率挂了', '在边缘', '能过', '稳过'],
+    bandP: [
+      '委员会没通过。多数公司半年到一年后可以再投。',
+      '委员会倾向不要，有一两轮拖了后腿。',
+      '委员会想再加一轮面试再决定。',
+      '委员会同意，附了一两条需要提高的地方。',
+      '委员会没有任何争议，这是人人都想要的结果。',
+    ],
+    level: {
+      ic: {up: 'Offer：<b>Staff 工程师</b>，比申请的高一级', at: 'Offer：<b>高级工程师</b>', down: 'Offer：<b>降一级</b>，中级工程师', none: '这次没有 offer'},
+      em: {up: 'Offer：<b>高级工程经理</b>，比申请的高一级', at: 'Offer：<b>工程经理</b>', down: 'Offer：<b>技术负责人</b>，暂时不是经理岗', none: '这次没有 offer'},
+    },
+    bump: (b) => b ? ` · 谈薪多拿 <b>+${b}%</b>` : ' · 第一个数字就接了',
+    pulled: '谈薪那通电话之后，offer 被收回了。',
+    strong: '最强：', weak: '要补：',
+    advice: {
+      screen: '练一个一分钟自我介绍：现在在哪、一个数字、为什么是这个岗位。',
+      coding: '澄清、暴力解、优化、测边界，全程说出来。',
+      people: '准备具体的故事：问题、私下沟通、计划、结果。',
+      design: '先问需求和数字，每画一个框都说出背后的取舍。',
+      behavioral: '准备六个带数字的故事，每个两分钟左右。',
+      offer: '要时间、问股票和签字费，永远别编造别家 offer。',
+    },
+    share: '分享我的结果', again: '换一套题再来', playbook: '准备系统设计面试 →',
+    copied: '已复制，可以直接粘贴。', copyFail: '复制下面这段：',
+    shareText: (p, band, track, url) => `我在 Offer Odds 北美大厂面试模拟（${track}赛道）拿到了 ${p}% 的 offer 概率：「${band}」。同一套题，你来试试：${url}`,
+    trackName: {ic: '工程师', em: '经理'},
+    stamp: 'lavamoonai.com · Offer Odds',
+  },
+};
+
+const store = {
+  get(k, f) { try { const v = localStorage.getItem('offerodds.' + k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem('offerodds.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const qs = new URLSearchParams(location.search);
+let lang = store.get('lang', null) || (qs.get('lang') === 'zh' || /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+let T = TXT[lang];
+let track = qs.get('t') === 'em' ? 'em' : qs.get('t') === 'ic' ? 'ic' : store.get('track', 'ic');
+let seed = parseInt(qs.get('seed'), 10) > 0 ? parseInt(qs.get('seed'), 10) : null;
+let friend = (() => { const v = parseInt(qs.get('vs'), 10); return v > 0 && v <= 100 ? v : null; })();
+let G = null; // {qs, answers, i, phase, t0, used, timer}
+let result = null;
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const L = (en, zh) => lang === 'zh' ? zh : en;
+
+function applyLang() {
+  T = TXT[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  $('lang').textContent = lang === 'zh' ? 'English' : '中文';
+}
+
+function roundName(ri, tr) { const [ic, em] = LOOP[ri]; return T.rounds[tr === 'em' ? em : ic]; }
+
+function intro() {
+  G = null; result = null;
+  const loopList = LOOP.map((l, i) => `<li><span>${i + 1}</span>${esc(roundName(i, track))}</li>`).join('');
+  stage.innerHTML = `<div class="card" role="dialog" aria-labelledby="ih">
+    <h2 id="ih">${esc(T.introH)}</h2>
+    <p>${esc(T.introP)}</p>
+    ${friend ? `<p class="friend">${T.friend(friend)}</p>` : ''}
+    <div class="tracks" role="group">
+      <button type="button" data-tr="ic" aria-pressed="${track === 'ic'}">${esc(T.trackIC)}<small>${esc(T.trackICs)}</small></button>
+      <button type="button" data-tr="em" aria-pressed="${track === 'em'}">${esc(T.trackEM)}<small>${esc(T.trackEMs)}</small></button>
+    </div>
+    <ul class="loop">${loopList}</ul>
+    <button class="go" id="start" type="button">${esc(T.start)}</button>
+  </div>`;
+  stage.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => { track = b.dataset.tr; store.set('track', track); intro(); stage.querySelector(`[data-tr=${track}]`).focus(); }));
+  $('start').addEventListener('click', startLoop);
+}
+
+function startLoop() {
+  if (!seed) seed = 1 + Math.floor(Math.random() * 999999);
+  G = {qs: buildLoop(track, seed), answers: [], i: 0, phase: 'ask', track, seed};
+  ask();
+  $('game').scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+}
+
+function qData(q) { return BANK[q.key][q.qi]; }
+
+function ask() {
+  const q = G.qs[G.i], d = qData(q), n = G.qs.length;
+  G.phase = 'ask'; G.used = 0; G.t0 = performance.now();
+  const dots = G.qs.map((_, k) => `<i class="${k < G.i ? 'done' : k === G.i ? 'on' : ''}"></i>`).join('');
+  const opts = q.order.map((oi, k) => `<button class="opt" type="button" data-o="${oi}"><kbd>${k + 1}</kbd><span>${esc(L(d[2][oi][1], d[2][oi][2]))}</span></button>`).join('');
+  stage.innerHTML = `<div class="q">
+    <div class="qtop">
+      <div class="who"><span class="av" style="background:${COLORS[q.round]}">${q.round + 1}</span><div><b>${esc(roundName(q.round, G.track))}</b><br>${esc(T.roundN(q.round + 1))} · ${esc(T.qOf(G.i + 1, n))}</div></div>
+      <div class="dots" aria-hidden="true">${dots}</div>
+    </div>
+    <div class="timer" aria-hidden="true"><i id="bar"></i></div>
+    <p class="qtext" id="qt">${esc(L(d[0], d[1]))}</p>
+    <div class="opts" role="group" aria-labelledby="qt">${opts}</div>
+    <div id="fbw"></div>
+  </div>`;
+  stage.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => answer(+b.dataset.o)));
+  const first = stage.querySelector('.opt'); if (first && matchMedia('(pointer: fine)').matches) first.focus({preventScroll: true});
+  cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(tickTimer);
+}
+
+function elapsed() { return G.used + (G.paused ? 0 : (performance.now() - G.t0) / 1000); }
+function tickTimer() {
+  if (!G || G.phase !== 'ask') return;
+  const e = elapsed(), left = Math.max(0, QSEC - e), bar = $('bar');
+  if (bar) { bar.style.transform = `scaleX(${left / QSEC})`; bar.classList.toggle('low', left < 5); }
+  if (left <= 0) { answer(null); return; }
+  G.raf = requestAnimationFrame(tickTimer);
+}
+
+function answer(oi) {
+  if (!G || G.phase !== 'ask') return;
+  G.phase = 'fb'; cancelAnimationFrame(G.raf);
+  const q = G.qs[G.i], d = qData(q), secs = Math.min(QSEC, elapsed());
+  const score = oi == null ? null : d[2][oi][0];
+  G.answers[G.i] = {score, secs};
+  stage.querySelectorAll('.opt').forEach(b => {
+    const o = +b.dataset.o, s = d[2][o][0];
+    b.disabled = true;
+    if (o === oi || s === 3) { b.classList.add('s' + s); b.insertAdjacentHTML('beforeend', `<span class="tag bg${s}">${esc(T.tags[s])}</span>`); }
+    else b.classList.add('dim');
+  });
+  const last = G.i === G.qs.length - 1;
+  const nextRound = !last && G.qs[G.i + 1].round !== q.round;
+  const btn = last ? T.seeResult : nextRound ? T.toNext(roundName(G.qs[G.i + 1].round, G.track)) : T.next;
+  let head, body;
+  if (score == null) { head = `<h3 class="t0">${esc(T.timeout)}</h3>`; body = `${esc(T.timeoutP)} ${esc(T.best)} ${esc(L(d[3], d[4]))}`; }
+  else { head = `<h3 class="t${score}">${esc(T.fbH[score])}${score === 3 && secs <= FAST ? esc(T.fbFast) : ''}</h3>`; body = esc(L(d[3], d[4])); }
+  $('fbw').innerHTML = `<div class="fb" aria-live="polite">${head}<p>${body}</p><button class="go" id="nx" type="button">${esc(btn)}</button></div>`;
+  $('nx').addEventListener('click', advance);
+  $('nx').focus({preventScroll: true});
+  const fb = stage.querySelector('.fb'); if (fb && fb.getBoundingClientRect().bottom > innerHeight) fb.scrollIntoView({block: 'end', behavior: reduce ? 'auto' : 'smooth'});
+}
+
+function advance() {
+  if (!G || G.phase !== 'fb') return;
+  G.i++;
+  if (G.i >= G.qs.length) { finish(); return; }
+  ask();
+  const top = stage.getBoundingClientRect().top; if (top < 0) $('game').scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+}
+
+function finish() {
+  G.phase = 'done';
+  result = scoreLoop(G.qs, G.answers);
+  const R = result, best = store.get('best', {});
+  const bk = G.track; if (!best[bk] || R.p > best[bk]) { best[bk] = R.p; store.set('best', best); }
+  renderResult();
+  $('game').scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+}
+
+function shareUrl() { return `https://lavamoonai.com/games/offer-odds.html?t=${G.track}&seed=${G.seed}&vs=${result.p}${lang === 'zh' ? '&lang=zh' : ''}`; }
+
+function renderResult() {
+  const R = result, tr = G.track;
+  const rows = R.rounds.map((r, i) => {
+    const label = i === 4 ? (R.pulled ? T.verdicts[0] : r.avg >= 2.75 ? T.tags[3] : r.avg >= 2 ? T.tags[2] : T.tags[1]) : T.verdicts[r.v];
+    const cls = i === 4 ? (R.pulled ? 0 : r.avg >= 2.75 ? 3 : r.avg >= 2 ? 2 : 1) : r.v;
+    return `<div><span>${i + 1}. ${esc(roundName(i, tr))}</span><em class="bg${cls}">${esc(label)}</em></div>`;
+  }).join('');
+  const lvl = T.level[tr][R.level] + (R.level !== 'none' && !R.pulled ? T.bump(R.bump) : '');
+  const wk = LOOP[R.weak][tr === 'em' ? 1 : 0];
+  const strongLine = R.strong !== R.weak ? `<b>${esc(T.strong)}</b> ${esc(roundName(R.strong, tr))}<br>` : '';
+  stage.innerHTML = `<div class="card res" role="dialog" aria-labelledby="rh">
+    <div class="big"><b id="pct">${reduce ? R.p : 0}%</b><span>${esc(T.odds)}</span></div>
+    <p class="verdict" id="rh">${esc(T.bands[R.band])}</p>
+    <p>${esc(T.bandP[R.band])}</p>
+    <p class="lvl">${R.pulled ? esc(T.pulled) : lvl}</p>
+    <div class="pkt">${rows}</div>
+    <p class="tip">${strongLine}<b>${esc(T.weak)}</b> ${esc(roundName(R.weak, tr))}. ${esc(T.advice[wk])}</p>
+    <div class="stamp"><span>${esc(tr === 'em' ? T.trackEM : T.trackIC)}</span><span>${esc(T.stamp)}</span></div>
+    <button class="go" id="share" type="button">${esc(T.share)}</button>
+    <p class="note" id="note"></p>
+    <button class="sec" id="again" type="button">${esc(T.again)}</button>
+    <a class="sec" href="../tools/system-design-playbook.html">${esc(T.playbook)}</a>
+  </div>`;
+  const text = T.shareText(R.p, T.bands[R.band], T.trackName[tr], shareUrl());
+  $('share').addEventListener('click', () => shareResult(text));
+  $('again').addEventListener('click', () => { seed = null; friend = null; history.replaceState(null, '', location.pathname); intro(); });
+  if (!reduce) {
+    const t0 = performance.now(), el = $('pct');
+    const step = now => { const k = Math.min(1, (now - t0) / 900); if (el.isConnected) { el.textContent = Math.round(R.p * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(step); } };
+    requestAnimationFrame(step);
+  }
+}
+
+async function shareResult(text) {
+  const note = $('note');
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({title: 'Offer Odds', text}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); note.textContent = T.copied; return; } catch (e) {}
+  note.innerHTML = `${esc(T.copyFail)}<br><span style="user-select:all">${esc(text)}</span>`;
+}
+
+$('lang').addEventListener('click', () => {
+  lang = lang === 'zh' ? 'en' : 'zh'; store.set('lang', lang); applyLang();
+  if (!G) intro();
+  else if (G.phase === 'done') renderResult();
+  else if (G.phase === 'ask') { G.used = elapsed(); G.t0 = performance.now(); const used = G.used; ask(); G.used = used; }
+  else { const i = G.i, a = G.answers[i]; G.phase = 'ask'; ask(); G.phase = 'ask'; answerReplay(a); }
+});
+// redraw the feedback after a language switch without changing the recorded answer
+function answerReplay(a) {
+  const q = G.qs[G.i], d = qData(q), keep = a;
+  let oi = null; if (a.score != null) oi = d[2].findIndex(o => o[0] === a.score);
+  answer(oi); G.answers[G.i] = keep;
+  if (keep.score === 3 && keep.secs > FAST) { const h = stage.querySelector('.fb h3'); if (h) h.textContent = T.fbH[3]; }
+}
+
+addEventListener('keydown', e => {
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (!G) return;
+  if (G.phase === 'ask' && /^[1-4]$/.test(e.key)) { const b = stage.querySelectorAll('.opt')[+e.key - 1]; if (b) { b.click(); e.preventDefault(); } }
+  else if (G.phase === 'fb' && e.key === 'Enter' && e.target.id !== 'nx') { advance(); e.preventDefault(); }
+});
+// pause the clock while the tab is hidden
+document.addEventListener('visibilitychange', () => {
+  if (!G || G.phase !== 'ask') return;
+  if (document.hidden) { G.used = elapsed(); G.paused = true; cancelAnimationFrame(G.raf); }
+  else if (G.paused) { G.paused = false; G.t0 = performance.now(); G.raf = requestAnimationFrame(tickTimer); }
+});
+
+applyLang();
+intro();
+})();
+</script>
+</body>
+</html>
