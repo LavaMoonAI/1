@@ -31,7 +31,7 @@
 .lang{font:600 14px var(--sans);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .lang:hover{border-color:var(--accent);color:var(--accent)}
 .sw{max-width:560px;margin:0 auto;font-family:var(--sans);scroll-margin-top:6px}
-.board{position:relative;border:1.5px solid var(--line);background:var(--panel);border-radius:20px;padding:14px;min-height:min(620px,calc(100svh - 150px));display:flex;flex-direction:column;gap:12px;-webkit-user-select:none;user-select:none}
+.board{position:relative;border:1.5px solid var(--line);background:var(--panel);border-radius:20px;padding:14px;min-height:min(560px,calc(100svh - 24px));display:flex;flex-direction:column;gap:12px;-webkit-user-select:none;user-select:none}
 .week{display:flex;gap:6px}
 .week span{flex:1;text-align:center;font:600 13px/1 var(--sans);padding:8px 0;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .week span.done{color:var(--ink)}
@@ -53,7 +53,7 @@
 .timer{height:5px;background:var(--line);border-radius:99px;overflow:hidden}
 .timer i{display:block;height:100%;width:100%;background:var(--ink);border-radius:99px}
 .timer.hurry i{background:var(--accent)}
-.opts{display:grid;gap:8px;margin-top:auto}
+.opts{display:grid;gap:8px}
 .opts button{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 16px/1.3 var(--sans);cursor:pointer;display:flex;gap:12px;align-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .opts button:hover:not(:disabled){border-color:var(--accent)}
 .opts button:active:not(:disabled){transform:scale(.98)}
@@ -79,7 +79,7 @@
 .friend{border:1.5px dashed var(--accent);border-radius:12px;padding:8px 12px;font-size:15px;color:var(--ink);margin:0 0 12px}
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;text-align:left;font-size:14px;color:var(--text);margin:4px 0 12px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.daybig{font-size:clamp(46px,12vw,72px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:0 0 8px;color:var(--ink)}
+.screen .daybig{font-size:clamp(46px,12vw,72px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:0 0 8px;color:var(--ink)}
 .result{background:linear-gradient(160deg,#141a33 0%,#2b1d46 60%,#4a1f3a 100%);color:#fff;border-radius:18px;padding:22px 20px 16px;text-align:left;position:relative;overflow:hidden}
 .result::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffe6cf 0 32%,rgba(255,110,50,.45) 33%,rgba(255,110,50,0) 70%)}
 .result .k{font-size:13px;letter-spacing:.04em;color:#c9c3dd;margin:0 0 6px;position:relative}
@@ -110,7 +110,7 @@
 @media (max-width:640px){
   .game-head{padding:16px 0 10px}
   .game-head p{font-size:15px}
-  .board{padding:12px;border-radius:16px;gap:10px;min-height:calc(100svh - 120px)}
+  .board{padding:12px;border-radius:16px;gap:10px;min-height:min(540px,calc(100svh - 16px))}
   .text{font-size:18px}
   .opts button{min-height:56px;font-size:16px}
   .keys{display:none}
@@ -493,6 +493,8 @@ function start() {
   S = newRun((Math.random() * 4294967296) >>> 0);
   phase = 'day';
   render();
+  const top = $('game').getBoundingClientRect().top;
+  if (top < 0 || top > 80) $('game').scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
 }
 function renderDay() {
   const d = S.cards[S.k].day;
