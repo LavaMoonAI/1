@@ -32,7 +32,7 @@
 .lang{font:600 14px var(--sans);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .lang:hover{border-color:var(--accent);color:var(--accent)}
 .game{max-width:980px;margin:0 auto;font-family:var(--sans);scroll-margin-top:6px}
-.stage{position:relative;border-radius:18px;overflow:hidden;background:#0b0f1c;aspect-ratio:16/9;width:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#0b0f1c;aspect-ratio:16/9;max-height:calc(100svh - 170px);min-height:300px;width:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .stage canvas{display:block;width:100%;height:100%}
 .pausebtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 16px var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .pausebtn:focus-visible{outline:2px solid #ff5a36;outline-offset:2px}
@@ -410,7 +410,8 @@ function begin(d) {
   const seed = pickSeed || (1 + Math.floor(Math.random() * 999999));
   S = newState(d, seed); banner = null;
   $('ov').classList.add('hidden'); paused = false; last = performance.now(); hud();
-  if (innerWidth <= 640) { const g = $('game'); const top = g.getBoundingClientRect().top; if (Math.abs(top) > 4) g.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'}); }
+  const g = $('game'), rc = g.getBoundingClientRect();
+  if (rc.top < -4 || rc.bottom > innerHeight + 40 || (innerWidth <= 640 && rc.top > 4)) g.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
 }
 
 function finish() {
@@ -572,7 +573,7 @@ function path(pts, color, width, step) {
 }
 
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (S && !paused && !S.done) {
     tick(S, dt / DAY_SEC * DAY_HOURS);
     while (S.events.length) {
