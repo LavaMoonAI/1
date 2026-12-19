@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM system design interview: serve a 70B chat assistant (worked answer) | LavaMoon</title>
+<meta name="claude:search" content="Free worked answer to an LLM system design interview question, serving a 70B chat assistant to millions of users, with GPU math, design, deep dive and follow-ups. Long-form article page with a box linking to the paid interview playbook.">
+<meta name="description" content="A full worked answer to a common LLM system design interview question: traffic math, KV cache, GPU count, cost per request, batching, rollout and the follow-ups interviewers ask.">
+<link rel="canonical" href="https://lavamoonai.com/career/llm-system-design-serve-70b-chat.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="LLM system design interview: serve a 70B chat assistant">
+<meta property="og:description" content="Peak QPS to GPU count to monthly bill, the prefill-decode conflict, and the follow-ups interviewers ask. Free worked answer.">
+<meta property="og:url" content="https://lavamoonai.com/career/llm-system-design-serve-70b-chat.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/tools/playbook-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css?v=2">
+<link rel="stylesheet" href="../assets/guides.css?v=2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"LLM system design interview: serve a 70B chat assistant","description":"A full worked answer to a common LLM system design interview question: traffic math, KV cache, GPU count, cost per request, batching, rollout and the follow-ups interviewers ask.","author":{"@type":"Organization","name":"LavaMoon"},"publisher":{"@type":"Organization","name":"LavaMoon"},"datePublished":"2026-12-19","mainEntityOfPage":"https://lavamoonai.com/career/llm-system-design-serve-70b-chat.html"}</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../ai/index.html">AI</a>
+      <a href="../games/index.html">Games</a>
+      <a href="../career/index.html" aria-current="page">Career</a>
+      <a href="../templates/index.html">Templates</a>
+    </nav>
+    <a class="btn sub" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+  </div>
+</header>
+
+<main>
+<article>
+  <header class="post-head narrow">
+    <p class="kicker"><a href="index.html">Career</a> · Interview prep</p>
+    <h1>LLM system design interview: serve a 70B chat assistant</h1>
+    <p class="dek">One of the most common questions in ML platform and inference interviews, answered the way a strong candidate would: clarify, do the GPU math on the whiteboard, design, go deep, and handle the follow-ups.</p>
+    <p class="byline">By LavaMoon · <time datetime="2026-12-19">December 19, 2026</time></p>
+  </header>
+  <div class="post narrow">
+    <p>This is Problem 1 of ten from <a href="../tools/system-design-playbook.html">The LLM &amp; ML System Design Interview Playbook</a>, shown here in full. The numbers are rounded on purpose: within 30 percent is fine, off by 10x means a factor went missing.</p>
+<p><strong>The prompt.</strong> “We have a fine-tuned 70B model. Design
+the serving system for a consumer chat assistant.”</p>
+<p><strong>Clarify.</strong> Ask for traffic, prompt and answer length,
+latency targets and budget. Assume: 20 million requests a day, an
+average prompt of 1,500 tokens (system prompt plus conversation
+history), an average answer of 300 tokens, a peak-to-average ratio of
+2.5, time to first token under 800 ms at p95, and at least 20 output
+tokens per second per user (50 ms per token). The model is
+Llama-3-70B-shaped: 80 layers, 8 KV heads.</p>
+<p><strong>Numbers.</strong></p>
+<ol type="1">
+<li>Average load is 20M ÷ 86,400 = 231 requests per second; peak is
+about 580.</li>
+<li>Peak output is 580 × 300 = 174,000 tokens per second. Peak prompt
+tokens are 580 × 1,500 = 870,000 per second.</li>
+<li>Prefill compute at peak is 2 × 70e9 × 870,000 = 1.2e17 FLOPs per
+second. An H100 in FP8 at 50 percent of its 1,979 dense TFLOPS gives
+about 1e15, so prefill alone needs about 120 GPUs. A prefix cache that
+skips the shared system prompt and earlier turns (assume 40 percent of
+prompt tokens) cuts this to about 75.</li>
+<li>Concurrency: each answer streams for about 300 × 40 ms = 12 seconds,
+so about 580 × 12 = 7,000 sequences are decoding at peak.</li>
+<li>KV cache: with FP8 KV (160 KB per token) and about 1,800 tokens of
+context per sequence, each sequence holds about 290 MB. 7,000 sequences
+hold about 2 TB.</li>
+<li>Replica: FP8 weights (70 GB) on 4 H100s with tensor parallelism
+leaves about 220 GB for KV after overhead, room for roughly 750
+sequences. Memory is not the limit. The TPOT target is: with prefill
+chunks mixed in, a replica holds its 40 ms step at about 160 concurrent
+sequences, which is about 4,000 output tokens per second.</li>
+<li>Decode replicas: 7,000 ÷ 160 = 44 replicas, 176 GPUs. Add about 75
+GPUs of prefill capacity and 30 percent headroom: about 330 H100s, or 41
+nodes.</li>
+<li>Cost: 330 × $3.00 × 730 = about $720,000 a month on committed
+pricing, or $1.08 million on-demand. That is about $0.0012 per
+request.</li>
+</ol>
+<p><strong>Design.</strong></p>
+<ol type="1">
+<li><strong>Edge and API gateway:</strong> authentication, per-user rate
+limits, request size caps, streaming over server-sent events.</li>
+<li><strong>Safety layer:</strong> a small input classifier before the
+model and a streaming output filter after it.</li>
+<li><strong>Router:</strong> sends a conversation back to the replica
+that already holds its prefix in cache (session affinity, with a
+consistent-hash fallback), and balances on KV cache usage and queue
+depth rather than request count.</li>
+<li><strong>Serving fleet:</strong> an inference engine such as vLLM,
+SGLang or TensorRT-LLM, with continuous batching, paged KV cache, prefix
+caching and FP8 weights and KV. Optionally split into prefill and decode
+pools.</li>
+<li><strong>Autoscaler:</strong> scales on queue wait time and KV cache
+occupancy, not CPU. Keeps warm spare replicas because a cold start (pull
+70 GB, load, warm up) takes minutes.</li>
+<li><strong>Logging and feedback:</strong> prompts, responses, latency
+and user ratings flow to a stream, then to evaluation sets and the next
+fine-tuning round.</li>
+</ol>
+<p><strong>Deep dive: batching and the prefill-decode conflict.</strong>
+Continuous batching adds and removes sequences at every step instead of
+waiting for a whole batch to finish, which is what makes 160 concurrent
+users per replica possible. The cost is interference: a 6,000-token
+prompt arriving mid-step stalls every decoding user for the length of
+its prefill. Two fixes exist. Chunked prefill splits long prompts into
+pieces of a few hundred tokens and mixes them into decode steps, which
+keeps TPOT stable at some cost to TTFT. Disaggregation runs prefill and
+decode on separate GPU pools and ships the KV cache between them over
+NVLink or RDMA; it lets you size and tune each pool independently and is
+worth it at this scale. Mention both, and pick disaggregation here
+because the prompt-heavy ratio (5:1 input to output) makes prefill a
+large, separable load.</p>
+<p><strong>Parallelism choice.</strong> TP=4 in FP8 is the sweet spot
+here. TP=8 halves step time but doubles the GPUs per replica and spends
+more time in all-reduce. TP=2 fits the weights (70 GB on 160 GB) but
+leaves only about 70 GB for KV. On H200s (141 GB), TP=2 becomes
+attractive.</p>
+<p><strong>Evaluation and rollout.</strong> Gate new model versions on
+an offline eval set plus a latency benchmark at production concurrency.
+Shadow 1 percent of traffic, then canary with automatic rollback on TTFT
+p95, error rate and thumbs-down rate.</p>
+<p><strong>Trade-offs and failure modes.</strong></p>
+<ul>
+<li><strong>A GPU fails:</strong> the replica’s sequences are lost
+mid-answer. Drain and retry on another replica; the client resumes from
+the last streamed token.</li>
+<li><strong>Traffic spike beyond headroom:</strong> admission control
+queues new requests with a visible wait, and overflow routes to a
+smaller 8B model for simple turns.</li>
+<li><strong>Pathological prompts:</strong> cap context at the product
+limit and charge long prompts against a token budget, not a request
+count.</li>
+<li><strong>At 10x:</strong> KV memory and prefill compute grow first.
+Speculative decoding, more aggressive prefix caching and routing easy
+turns to a small model each cut cost before more GPUs do.</li>
+</ul>
+<p><strong>Follow-ups interviewers ask.</strong></p>
+<ul>
+<li>How would you cut the bill in half? (FP8 everywhere, higher
+prefix-cache hit rate, small-model routing for 30 to 50 percent of
+turns, committed capacity for the base load and on-demand for
+peaks.)</li>
+<li>Why is p99 TTFT bad when p50 is fine? (Long prompts and queueing
+behind them; fix with chunked prefill, priority queues and separate
+pools for long contexts.)</li>
+<li>How do you serve this in three regions? (Replicate the fleet per
+region, route by latency, and keep conversation state in the region of
+the user.)</li>
+</ul>
+
+    <aside class="subscribe">
+      <h2>Nine more problems like this one</h2>
+      <p>The Playbook works through a 70B training cluster, permission-aware RAG, a feed for 100 million daily users, multi-tenant fine-tuning, build vs buy, an LLM gateway, an eval platform, keeping a 16,000-GPU run alive and vector search over 5 billion items. It also has the 7-step answer framework, the GPU numbers and formulas, a scoring rubric and a chapter on the manager round. 39-page PDF, $29.</p>
+      <a class="btn" href="https://lavamoon.gumroad.com/l/llm-system-design-playbook">Get the Playbook</a>
+    </aside>
+  </div>
+</article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="../ai/index.html">AI</a> · <a href="../games/index.html">Games</a> · <a href="index.html">Career</a> · <a href="../templates/index.html">Templates</a> · <a href="../feed.xml">RSS</a></span>
+  </div>
+</footer>
+</body>
+</html>
