@@ -75,7 +75,7 @@
 
     <h2>The four levers</h2>
     <h3>1. GPU price: a 2–3x spread, and a hard ceiling</h3>
-    <p>On-demand H100 prices vary widely by provider. In late 2026, <a href="https://runpod.io/articles/alternatives/best-gpu-cloud-providers-for-ai-and-ml">RunPod</a> lists H100 SXM at $4.39 per GPU-hour and <a href="https://lambda.com/pricing">Lambda</a> lists HGX H100 at $4.59. <a href="https://www.spheron.network/blog/h100-price-per-hour-2026/">One 2026 comparison</a> put Google’s A3 near $3 and Azure’s ND H100 v5 near $7. <a href="https://aws.amazon.com/blogs/aws/announcing-up-to-45-price-reduction-for-amazon-ec2-nvidia-gpu-accelerated-instances">AWS cut P5 on-demand prices by 44%</a> in June 2025, and committed or spot capacity can bring the effective rate down to roughly $2–3.</p>
+    <p>On-demand H100 prices vary widely by provider. In late 2026, <a href="https://runpod.io/articles/alternatives/best-gpu-cloud-providers-for-ai-and-ml">RunPod</a> lists H100 SXM at $4.39 per GPU-hour and <a href="https://lambda.com/pricing">Lambda</a> lists HGX H100 at $4.59. <a href="https://cloud.google.com/products/compute/pricing/accelerator-optimized">Google Cloud</a> lists its 8-GPU A3 machine (a3-highgpu-8g) at $88.49 an hour on demand in us-central1, about $11 per GPU-hour, and <a href="https://instances.vantage.sh/azure/vm/nd96isrh100-v5">Azure’s 8-GPU ND96isr H100 v5</a> lists at $98.32 an hour in East US, about $12.30. <a href="https://aws.amazon.com/blogs/aws/announcing-up-to-45-price-reduction-for-amazon-ec2-nvidia-gpu-accelerated-instances">AWS cut P5 on-demand prices by 44%</a> in June 2025, and committed or spot capacity can bring the effective rate down to roughly $2–3.</p>
     <p>Price is the lever everyone looks at first, because it is on the invoice. It is also the lever with the lowest ceiling: shopping around rarely buys more than 2–3x.</p>
 
     <h3>2. Throughput per replica: where engineering pays</h3>
@@ -132,7 +132,8 @@
       <li><a href="https://lambda.com/pricing">Lambda GPU cloud pricing</a>: HGX H100 on-demand price</li>
       <li><a href="https://runpod.io/articles/alternatives/best-gpu-cloud-providers-for-ai-and-ml">RunPod GPU cloud comparison, updated Dec 15, 2026</a>: H100 SXM on-demand price</li>
       <li><a href="https://aws.amazon.com/blogs/aws/announcing-up-to-45-price-reduction-for-amazon-ec2-nvidia-gpu-accelerated-instances">AWS: up to 45% price reduction for NVIDIA GPU instances</a>: P5 on-demand cut</li>
-      <li><a href="https://www.spheron.network/blog/h100-price-per-hour-2026/">Spheron: H100 price per hour 2026</a>: Google Cloud and Azure H100 prices</li>
+      <li><a href="https://cloud.google.com/products/compute/pricing/accelerator-optimized">Google Cloud accelerator-optimized pricing</a>: a3-highgpu-8g on-demand price, us-central1</li>
+      <li><a href="https://instances.vantage.sh/azure/vm/nd96isrh100-v5">Vantage: Azure ND96isr H100 v5</a>: pay-as-you-go price, East US</li>
     </ul>
 
     <aside class="subscribe">
