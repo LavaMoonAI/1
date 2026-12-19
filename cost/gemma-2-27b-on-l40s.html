@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does it cost to serve Gemma 2 27B on L40S? | LavaMoon</title>
+<meta name="description" content="Gemma 2 27B on 1× L40S: about $0.88 per 1M output tokens at 80% utilization and $796 a month per replica at $1.09/GPU-hour. Estimates with the formula and sources.">
+<link rel="canonical" href="https://lavamoonai.com/cost/gemma-2-27b-on-l40s.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LavaMoon">
+<meta property="og:title" content="What does it cost to serve Gemma 2 27B on L40S?">
+<meta property="og:description" content="Gemma 2 27B on 1× L40S: about $0.88 per 1M output tokens at 80% utilization and $796 a month per replica at $1.09/GPU-hour. Estimates with the formula and sources.">
+<meta property="og:url" content="https://lavamoonai.com/cost/gemma-2-27b-on-l40s.html">
+<meta property="og:image" content="https://lavamoonai.com/assets/issues/01-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="LavaMoon" href="../feed.xml">
+<link rel="stylesheet" href="../assets/site.css?v=2">
+<link rel="stylesheet" href="../assets/guides.css?v=2">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="LavaMoon home"><picture><source srcset="../assets/lavamoon-wordmark.svg" media="(prefers-color-scheme: dark)"><img src="../assets/lavamoon-wordmark-ink.svg" alt="LavaMoon" width="112" height="30"></picture></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../ai/index.html" aria-current="page">AI</a>
+      <a href="../games/index.html">Games</a>
+      <a href="../career/index.html">Career</a>
+      <a href="../templates/index.html">Templates</a>
+    </nav>
+    <a class="btn sub" href="https://lavamoon.substack.com/subscribe">Subscribe</a>
+  </div>
+</header>
+<main>
+<article>
+  <header class="post-head narrow">
+    <p class="kicker"><a href="index.html">LLM serving cost</a> · L40S</p>
+    <h1>What does it cost to serve Gemma 2 27B on L40S?</h1>
+    <p class="dek">About $0.88 per million output tokens on 1× L40S at 80% utilization, and $796 a month to keep one replica running. Here is how that number moves with utilization and where you rent.</p>
+    <p class="byline">By LavaMoon · <time datetime="2026-12-19">December 19, 2026</time></p>
+  </header>
+  <div class="post narrow">
+    <p class="checked"><strong>Estimate, not a benchmark.</strong> Prices read December 17, 2026. Throughput is a LavaMoon planning figure; measure yours.</p>
+    <h2>The short version</h2>
+    <ul>
+      <li><strong>Setup:</strong> Gemma 2 27B in FP8 (27 GB of weights) on 1× L40S (48 GB each).</li>
+      <li><strong>Throughput:</strong> about 430 output tokens per second per replica for interactive chat.</li>
+      <li><strong>Cost per 1M output tokens:</strong> $0.88 at 80% utilization, $1.76 at 40%.</li>
+      <li><strong>One replica, 24/7:</strong> $796 a month at $1.09 per GPU-hour, $2,752 at AWS's $3.77. At 80% busy it serves about 0.9 billion output tokens a month.</li>
+    </ul>
+    <h2>Cost per 1M output tokens</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Utilization</th><th class="n">$1.09/GPU-hr (GPU cloud)</th><th class="n">$3.77/GPU-hr (AWS)</th></tr>
+      <tr><td>100%</td><td class="n">$0.70</td><td class="n">$2.44</td></tr><tr><td>80%</td><td class="n">$0.88</td><td class="n">$3.04</td></tr><tr><td>60%</td><td class="n">$1.17</td><td class="n">$4.06</td></tr><tr><td>40%</td><td class="n">$1.76</td><td class="n">$6.09</td></tr><tr><td>20%</td><td class="n">$3.52</td><td class="n">$12.18</td></tr>
+    </table></div>
+    <p>Utilization is the share of the hours you pay for that turn into tokens. A fleet sized for its daily peak often averages 30 to 50 percent, which is why the same GPUs can cost two or three times more per token than a benchmark suggests.</p>
+    <h2>Gemma 2 27B on other GPUs</h2>
+    <div class="table-wrap"><table>
+      <tr><th>GPU</th><th class="n">GPUs per replica</th><th class="n">Per 1M tokens at 80%</th></tr>
+      <tr><td><strong>L40S</strong> (this page)</td><td class="n">1</td><td class="n">$0.88</td></tr>
+      <tr><td><a href="gemma-2-27b-on-h200.html">H200</a></td><td class="n">1</td><td class="n">$0.53</td></tr><tr><td><a href="gemma-2-27b-on-b200.html">B200</a></td><td class="n">1</td><td class="n">$0.58</td></tr><tr><td><a href="gemma-2-27b-on-h100.html">H100</a></td><td class="n">1</td><td class="n">$0.74</td></tr><tr><td><a href="gemma-2-27b-on-a100.html">A100 80GB</a></td><td class="n">1</td><td class="n">$2.29</td></tr>
+    </table></div>
+    <h2>How we estimated this</h2>
+    <p>Cost per 1M output tokens = (price per GPU-hour × GPUs per replica) ÷ (output tokens per second × 3,600 × utilization) × 1,000,000. All cost is charged to output tokens.</p>
+    <p>GPUs per replica is the smallest of 1, 2, 4 or 8 GPUs that holds the weights with about 40% left for KV cache. Weights are FP8 on GPUs that support it and BF16 on the A100. Throughput is a LavaMoon estimate for interactive chat at a comfortable latency, scaled from 1,800 output tokens per second for a 70B model on two H100s by memory bandwidth and model size. It is not a benchmark. Prices are listed on-demand rates per GPU-hour read on December 17, 2026: a typical GPU cloud and AWS (<a href="../guides/gpu-cloud-prices.html">price guide with sources</a>).</p>
+    <aside class="tool-box">
+      <h2>Run it with your own numbers</h2>
+      <p>These are planning estimates. Your throughput depends on prompt length, latency target and serving engine, so measure one replica and plug it in.</p>
+      <ul>
+        <li><a href="../tools/cost-per-token-calculator.html">Free GPU cost calculator</a>: cost per 1M tokens and fleet utilization, in your browser.</li>
+        <li><a href="https://lavamoon.gumroad.com/l/free-gpu-utilization-sheet">Free GPU Utilization Sheet</a> (Excel): paste a week of hourly traffic, get your real utilization.</li>
+        <li><a href="../tools/inference-cost-calculator.html">Inference cost calculator</a> (Excel, $29): every GPU, a ranked list of levers and fleet sizing. Or get <a href="https://lavamoon.gumroad.com/l/lavamoon-kit">all three LavaMoon tools for $59</a>.</li>
+      </ul>
+    </aside>
+
+    <h2>Other models on L40S</h2>
+    <ul><li><a href="llama-3.2-3b-on-l40s.html">Llama 3.2 3B on L40S</a>: $0.13 per 1M tokens</li><li><a href="llama-3.1-8b-on-l40s.html">Llama 3.1 8B on L40S</a>: $0.29 per 1M tokens</li><li><a href="mistral-small-24b-on-l40s.html">Mistral Small 3 (24B) on L40S</a>: $0.77 per 1M tokens</li><li><a href="qwen-2.5-32b-on-l40s.html">Qwen2.5 32B on L40S</a>: $1.02 per 1M tokens</li><li><a href="llama-3.3-70b-on-l40s.html">Llama 3.3 70B on L40S</a>: $2.05 per 1M tokens</li><li><a href="qwen-2.5-72b-on-l40s.html">Qwen2.5 72B on L40S</a>: $2.10 per 1M tokens</li></ul>
+  </div>
+</article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 LavaMoon</span>
+    <span><a href="index.html">All cost pages</a> · <a href="../feed.xml">RSS</a> · <a href="https://lavamoon.substack.com/subscribe">Subscribe</a></span>
+  </div>
+</footer>
+</body>
+</html>

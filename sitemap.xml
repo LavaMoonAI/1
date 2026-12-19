@@ -19,4 +19,43 @@
   <url><loc>https://lavamoonai.com/guides/self-host-vs-api.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://lavamoonai.com/templates/index.html</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://lavamoonai.com/templates/design-doc.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/index.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.2-3b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.2-3b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.2-3b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.2-3b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.2-3b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-8b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-8b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-8b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-8b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-8b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/mistral-small-24b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/mistral-small-24b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/mistral-small-24b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/mistral-small-24b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/mistral-small-24b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/gemma-2-27b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/gemma-2-27b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/gemma-2-27b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/gemma-2-27b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/gemma-2-27b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-32b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-32b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-32b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-32b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-32b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.3-70b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.3-70b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.3-70b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.3-70b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.3-70b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-72b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-72b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-72b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-72b-on-a100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/qwen-2.5-72b-on-l40s.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-405b-on-h100.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-405b-on-h200.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://lavamoonai.com/cost/llama-3.1-405b-on-b200.html</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>
